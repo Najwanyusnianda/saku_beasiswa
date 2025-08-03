@@ -7,7 +7,7 @@ part of 'scholarship_detail_notifier.dart';
 // **************************************************************************
 
 String _$scholarshipDetailNotifierHash() =>
-    r'a62c4259e31c334cf0da1f9c1882ae4abb25c792';
+    r'9449ead00158b15f3d5538c8a61a5c46918d032b';
 
 /// Copied from Dart SDK
 class _SystemHash {
@@ -38,25 +38,25 @@ abstract class _$ScholarshipDetailNotifier
 }
 
 /// Notifier for managing individual scholarship detail state
-/// This loads rich scholarship data from individual JSON files
+/// This loads rich scholarship data from database or JSON files
 ///
 /// Copied from [ScholarshipDetailNotifier].
 @ProviderFor(ScholarshipDetailNotifier)
 const scholarshipDetailNotifierProvider = ScholarshipDetailNotifierFamily();
 
 /// Notifier for managing individual scholarship detail state
-/// This loads rich scholarship data from individual JSON files
+/// This loads rich scholarship data from database or JSON files
 ///
 /// Copied from [ScholarshipDetailNotifier].
 class ScholarshipDetailNotifierFamily extends Family<AsyncValue<Scholarship>> {
   /// Notifier for managing individual scholarship detail state
-  /// This loads rich scholarship data from individual JSON files
+  /// This loads rich scholarship data from database or JSON files
   ///
   /// Copied from [ScholarshipDetailNotifier].
   const ScholarshipDetailNotifierFamily();
 
   /// Notifier for managing individual scholarship detail state
-  /// This loads rich scholarship data from individual JSON files
+  /// This loads rich scholarship data from database or JSON files
   ///
   /// Copied from [ScholarshipDetailNotifier].
   ScholarshipDetailNotifierProvider call(String scholarshipId) {
@@ -86,7 +86,7 @@ class ScholarshipDetailNotifierFamily extends Family<AsyncValue<Scholarship>> {
 }
 
 /// Notifier for managing individual scholarship detail state
-/// This loads rich scholarship data from individual JSON files
+/// This loads rich scholarship data from database or JSON files
 ///
 /// Copied from [ScholarshipDetailNotifier].
 class ScholarshipDetailNotifierProvider
@@ -96,7 +96,7 @@ class ScholarshipDetailNotifierProvider
           Scholarship
         > {
   /// Notifier for managing individual scholarship detail state
-  /// This loads rich scholarship data from individual JSON files
+  /// This loads rich scholarship data from database or JSON files
   ///
   /// Copied from [ScholarshipDetailNotifier].
   ScholarshipDetailNotifierProvider(String scholarshipId)
@@ -195,7 +195,7 @@ class _ScholarshipDetailNotifierProviderElement
 }
 
 String _$savedScholarshipsDetailNotifierHash() =>
-    r'b943855c407330f03b9978f8bb153a1d435bccec';
+    r'62512b28876f49e2c89df1a29a69ee9a227de4f4';
 
 abstract class _$SavedScholarshipsDetailNotifier
     extends BuildlessAutoDisposeAsyncNotifier<List<Scholarship>> {

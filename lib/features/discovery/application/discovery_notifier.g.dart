@@ -6,7 +6,7 @@ part of 'discovery_notifier.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$discoveryNotifierHash() => r'3631d94f1d4c28d537fb6079dcc01d1f7f31dfcb';
+String _$discoveryNotifierHash() => r'211c9affbd60198236eaeddb2d586d24c2414421';
 
 /// Notifier for managing scholarship discovery state
 /// This is the main business logic controller for the discovery feature

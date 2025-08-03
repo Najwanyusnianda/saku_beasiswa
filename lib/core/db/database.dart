@@ -10,15 +10,34 @@ import 'tables/users_table.dart';
 import 'tables/test_scores_table.dart';
 import 'tables/scholarships_table.dart';
 import 'tables/user_saved_scholarships_table.dart';
+import 'tables/lookup_tables.dart';
+import 'tables/join_tables.dart';
+
+// Import DAO definitions
+import '../../features/discovery/infrastructure/data_sources/scholarship_dao.dart';
 
 part 'database.g.dart';
 
-@DriftDatabase(tables: [Users, TestScores, Scholarships, UserSavedScholarships])
+@DriftDatabase(tables: [
+  Users,
+  TestScores,
+  Scholarships,
+  UserSavedScholarships,
+  Countries,
+  Degrees,
+  Fields,
+  ScholarshipCountries,
+  ScholarshipDegrees,
+  ScholarshipFields,
+], daos: [
+  ScholarshipDao,
+])
 class AppDatabase extends _$AppDatabase {
   AppDatabase() : super(_openConnection());
 
+
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4; // Incremented from 3 to 4
 
   @override
   MigrationStrategy get migration {
@@ -39,6 +58,15 @@ class AppDatabase extends _$AppDatabase {
           // Migration from version 2 to 3: Add scholarship discovery feature
           await m.createTable(scholarships);
           await m.createTable(userSavedScholarships);
+        }
+        if (from < 4) {
+          // Migration from version 3 to 4: Add normalized lookup and join tables
+          await m.createTable(countries);
+          await m.createTable(degrees);
+          await m.createTable(fields);
+          await m.createTable(scholarshipCountries);
+          await m.createTable(scholarshipDegrees);
+          await m.createTable(scholarshipFields);
         }
       },
     );

@@ -1403,8 +1403,23 @@ class $ScholarshipsTable extends Scholarships
     'provider',
     aliasedName,
     false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
+  );
+  static const VerificationMeta _providerLogoMeta = const VerificationMeta(
+    'providerLogo',
+  );
+  @override
+  late final GeneratedColumn<String> providerLogo = GeneratedColumn<String>(
+    'provider_logo',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
   );
   static const VerificationMeta _providerCountryMeta = const VerificationMeta(
     'providerCountry',
@@ -1414,6 +1429,10 @@ class $ScholarshipsTable extends Scholarships
     'provider_country',
     aliasedName,
     false,
+    additionalChecks: GeneratedColumn.checkTextLength(
+      minTextLength: 1,
+      maxTextLength: 255,
+    ),
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
@@ -1438,39 +1457,6 @@ class $ScholarshipsTable extends Scholarships
     false,
     type: DriftSqlType.string,
     requiredDuringInsert: true,
-  );
-  static const VerificationMeta _targetDegreeLevelsMeta =
-      const VerificationMeta('targetDegreeLevels');
-  @override
-  late final GeneratedColumn<String> targetDegreeLevels =
-      GeneratedColumn<String>(
-        'target_degree_levels',
-        aliasedName,
-        false,
-        type: DriftSqlType.string,
-        requiredDuringInsert: true,
-      );
-  static const VerificationMeta _subjectAreasMeta = const VerificationMeta(
-    'subjectAreas',
-  );
-  @override
-  late final GeneratedColumn<String> subjectAreas = GeneratedColumn<String>(
-    'subject_areas',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
-  );
-  static const VerificationMeta _studyCountriesMeta = const VerificationMeta(
-    'studyCountries',
-  );
-  @override
-  late final GeneratedColumn<String> studyCountries = GeneratedColumn<String>(
-    'study_countries',
-    aliasedName,
-    true,
-    type: DriftSqlType.string,
-    requiredDuringInsert: false,
   );
   static const VerificationMeta _minGpaMeta = const VerificationMeta('minGpa');
   @override
@@ -1503,6 +1489,19 @@ class $ScholarshipsTable extends Scholarships
     type: DriftSqlType.string,
     requiredDuringInsert: true,
   );
+  static const VerificationMeta _isCoreMeta = const VerificationMeta('isCore');
+  @override
+  late final GeneratedColumn<bool> isCore = GeneratedColumn<bool>(
+    'is_core',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("is_core" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
   );
@@ -1533,15 +1532,14 @@ class $ScholarshipsTable extends Scholarships
     jsonId,
     title,
     provider,
+    providerLogo,
     providerCountry,
     applicationDeadline,
     fundingType,
-    targetDegreeLevels,
-    subjectAreas,
-    studyCountries,
     minGpa,
     languageRequirements,
     fullData,
+    isCore,
     createdAt,
     updatedAt,
   ];
@@ -1584,6 +1582,15 @@ class $ScholarshipsTable extends Scholarships
     } else if (isInserting) {
       context.missing(_providerMeta);
     }
+    if (data.containsKey('provider_logo')) {
+      context.handle(
+        _providerLogoMeta,
+        providerLogo.isAcceptableOrUnknown(
+          data['provider_logo']!,
+          _providerLogoMeta,
+        ),
+      );
+    }
     if (data.containsKey('provider_country')) {
       context.handle(
         _providerCountryMeta,
@@ -1617,35 +1624,6 @@ class $ScholarshipsTable extends Scholarships
     } else if (isInserting) {
       context.missing(_fundingTypeMeta);
     }
-    if (data.containsKey('target_degree_levels')) {
-      context.handle(
-        _targetDegreeLevelsMeta,
-        targetDegreeLevels.isAcceptableOrUnknown(
-          data['target_degree_levels']!,
-          _targetDegreeLevelsMeta,
-        ),
-      );
-    } else if (isInserting) {
-      context.missing(_targetDegreeLevelsMeta);
-    }
-    if (data.containsKey('subject_areas')) {
-      context.handle(
-        _subjectAreasMeta,
-        subjectAreas.isAcceptableOrUnknown(
-          data['subject_areas']!,
-          _subjectAreasMeta,
-        ),
-      );
-    }
-    if (data.containsKey('study_countries')) {
-      context.handle(
-        _studyCountriesMeta,
-        studyCountries.isAcceptableOrUnknown(
-          data['study_countries']!,
-          _studyCountriesMeta,
-        ),
-      );
-    }
     if (data.containsKey('min_gpa')) {
       context.handle(
         _minGpaMeta,
@@ -1668,6 +1646,12 @@ class $ScholarshipsTable extends Scholarships
       );
     } else if (isInserting) {
       context.missing(_fullDataMeta);
+    }
+    if (data.containsKey('is_core')) {
+      context.handle(
+        _isCoreMeta,
+        isCore.isAcceptableOrUnknown(data['is_core']!, _isCoreMeta),
+      );
     }
     if (data.containsKey('created_at')) {
       context.handle(
@@ -1706,6 +1690,10 @@ class $ScholarshipsTable extends Scholarships
         DriftSqlType.string,
         data['${effectivePrefix}provider'],
       )!,
+      providerLogo: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}provider_logo'],
+      ),
       providerCountry: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}provider_country'],
@@ -1718,18 +1706,6 @@ class $ScholarshipsTable extends Scholarships
         DriftSqlType.string,
         data['${effectivePrefix}funding_type'],
       )!,
-      targetDegreeLevels: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}target_degree_levels'],
-      )!,
-      subjectAreas: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}subject_areas'],
-      ),
-      studyCountries: attachedDatabase.typeMapping.read(
-        DriftSqlType.string,
-        data['${effectivePrefix}study_countries'],
-      ),
       minGpa: attachedDatabase.typeMapping.read(
         DriftSqlType.double,
         data['${effectivePrefix}min_gpa'],
@@ -1741,6 +1717,10 @@ class $ScholarshipsTable extends Scholarships
       fullData: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}full_data'],
+      )!,
+      isCore: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}is_core'],
       )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.dateTime,
@@ -1772,6 +1752,9 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
   /// Provider/Organization name (e.g., "University of Melbourne")
   final String provider;
 
+  /// Provider logo URL (e.g., "https://example.com/logo.png")
+  final String? providerLogo;
+
   /// Provider country for filtering (e.g., "Australia", "United States")
   final String providerCountry;
 
@@ -1780,18 +1763,6 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
 
   /// Funding type for filtering (e.g., "Full Scholarship", "Partial Funding")
   final String fundingType;
-
-  /// Target degree levels as JSON array string for filtering
-  /// (e.g., '["Undergraduate", "Master"]')
-  final String targetDegreeLevels;
-
-  /// Subject areas as JSON array string for filtering
-  /// (e.g., '["Engineering", "Computer Science"]')
-  final String? subjectAreas;
-
-  /// Countries where the scholarship can be used
-  /// (e.g., '["Australia", "New Zealand"]')
-  final String? studyCountries;
 
   /// Minimum GPA requirement for quick filtering
   final double? minGpa;
@@ -1804,6 +1775,9 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
   /// This contains all the rich, nested data from the original JSON
   final String fullData;
 
+  /// Whether this scholarship is part of the core set (loaded at startup)
+  final bool isCore;
+
   /// When this record was created in the database
   final DateTime createdAt;
 
@@ -1814,15 +1788,14 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
     required this.jsonId,
     required this.title,
     required this.provider,
+    this.providerLogo,
     required this.providerCountry,
     required this.applicationDeadline,
     required this.fundingType,
-    required this.targetDegreeLevels,
-    this.subjectAreas,
-    this.studyCountries,
     this.minGpa,
     this.languageRequirements,
     required this.fullData,
+    required this.isCore,
     required this.createdAt,
     required this.updatedAt,
   });
@@ -1833,16 +1806,12 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
     map['json_id'] = Variable<String>(jsonId);
     map['title'] = Variable<String>(title);
     map['provider'] = Variable<String>(provider);
+    if (!nullToAbsent || providerLogo != null) {
+      map['provider_logo'] = Variable<String>(providerLogo);
+    }
     map['provider_country'] = Variable<String>(providerCountry);
     map['application_deadline'] = Variable<DateTime>(applicationDeadline);
     map['funding_type'] = Variable<String>(fundingType);
-    map['target_degree_levels'] = Variable<String>(targetDegreeLevels);
-    if (!nullToAbsent || subjectAreas != null) {
-      map['subject_areas'] = Variable<String>(subjectAreas);
-    }
-    if (!nullToAbsent || studyCountries != null) {
-      map['study_countries'] = Variable<String>(studyCountries);
-    }
     if (!nullToAbsent || minGpa != null) {
       map['min_gpa'] = Variable<double>(minGpa);
     }
@@ -1850,6 +1819,7 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
       map['language_requirements'] = Variable<String>(languageRequirements);
     }
     map['full_data'] = Variable<String>(fullData);
+    map['is_core'] = Variable<bool>(isCore);
     map['created_at'] = Variable<DateTime>(createdAt);
     map['updated_at'] = Variable<DateTime>(updatedAt);
     return map;
@@ -1861,16 +1831,12 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
       jsonId: Value(jsonId),
       title: Value(title),
       provider: Value(provider),
+      providerLogo: providerLogo == null && nullToAbsent
+          ? const Value.absent()
+          : Value(providerLogo),
       providerCountry: Value(providerCountry),
       applicationDeadline: Value(applicationDeadline),
       fundingType: Value(fundingType),
-      targetDegreeLevels: Value(targetDegreeLevels),
-      subjectAreas: subjectAreas == null && nullToAbsent
-          ? const Value.absent()
-          : Value(subjectAreas),
-      studyCountries: studyCountries == null && nullToAbsent
-          ? const Value.absent()
-          : Value(studyCountries),
       minGpa: minGpa == null && nullToAbsent
           ? const Value.absent()
           : Value(minGpa),
@@ -1878,6 +1844,7 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
           ? const Value.absent()
           : Value(languageRequirements),
       fullData: Value(fullData),
+      isCore: Value(isCore),
       createdAt: Value(createdAt),
       updatedAt: Value(updatedAt),
     );
@@ -1893,21 +1860,18 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
       jsonId: serializer.fromJson<String>(json['jsonId']),
       title: serializer.fromJson<String>(json['title']),
       provider: serializer.fromJson<String>(json['provider']),
+      providerLogo: serializer.fromJson<String?>(json['providerLogo']),
       providerCountry: serializer.fromJson<String>(json['providerCountry']),
       applicationDeadline: serializer.fromJson<DateTime>(
         json['applicationDeadline'],
       ),
       fundingType: serializer.fromJson<String>(json['fundingType']),
-      targetDegreeLevels: serializer.fromJson<String>(
-        json['targetDegreeLevels'],
-      ),
-      subjectAreas: serializer.fromJson<String?>(json['subjectAreas']),
-      studyCountries: serializer.fromJson<String?>(json['studyCountries']),
       minGpa: serializer.fromJson<double?>(json['minGpa']),
       languageRequirements: serializer.fromJson<String?>(
         json['languageRequirements'],
       ),
       fullData: serializer.fromJson<String>(json['fullData']),
+      isCore: serializer.fromJson<bool>(json['isCore']),
       createdAt: serializer.fromJson<DateTime>(json['createdAt']),
       updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
     );
@@ -1920,15 +1884,14 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
       'jsonId': serializer.toJson<String>(jsonId),
       'title': serializer.toJson<String>(title),
       'provider': serializer.toJson<String>(provider),
+      'providerLogo': serializer.toJson<String?>(providerLogo),
       'providerCountry': serializer.toJson<String>(providerCountry),
       'applicationDeadline': serializer.toJson<DateTime>(applicationDeadline),
       'fundingType': serializer.toJson<String>(fundingType),
-      'targetDegreeLevels': serializer.toJson<String>(targetDegreeLevels),
-      'subjectAreas': serializer.toJson<String?>(subjectAreas),
-      'studyCountries': serializer.toJson<String?>(studyCountries),
       'minGpa': serializer.toJson<double?>(minGpa),
       'languageRequirements': serializer.toJson<String?>(languageRequirements),
       'fullData': serializer.toJson<String>(fullData),
+      'isCore': serializer.toJson<bool>(isCore),
       'createdAt': serializer.toJson<DateTime>(createdAt),
       'updatedAt': serializer.toJson<DateTime>(updatedAt),
     };
@@ -1939,15 +1902,14 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
     String? jsonId,
     String? title,
     String? provider,
+    Value<String?> providerLogo = const Value.absent(),
     String? providerCountry,
     DateTime? applicationDeadline,
     String? fundingType,
-    String? targetDegreeLevels,
-    Value<String?> subjectAreas = const Value.absent(),
-    Value<String?> studyCountries = const Value.absent(),
     Value<double?> minGpa = const Value.absent(),
     Value<String?> languageRequirements = const Value.absent(),
     String? fullData,
+    bool? isCore,
     DateTime? createdAt,
     DateTime? updatedAt,
   }) => Scholarship(
@@ -1955,19 +1917,16 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
     jsonId: jsonId ?? this.jsonId,
     title: title ?? this.title,
     provider: provider ?? this.provider,
+    providerLogo: providerLogo.present ? providerLogo.value : this.providerLogo,
     providerCountry: providerCountry ?? this.providerCountry,
     applicationDeadline: applicationDeadline ?? this.applicationDeadline,
     fundingType: fundingType ?? this.fundingType,
-    targetDegreeLevels: targetDegreeLevels ?? this.targetDegreeLevels,
-    subjectAreas: subjectAreas.present ? subjectAreas.value : this.subjectAreas,
-    studyCountries: studyCountries.present
-        ? studyCountries.value
-        : this.studyCountries,
     minGpa: minGpa.present ? minGpa.value : this.minGpa,
     languageRequirements: languageRequirements.present
         ? languageRequirements.value
         : this.languageRequirements,
     fullData: fullData ?? this.fullData,
+    isCore: isCore ?? this.isCore,
     createdAt: createdAt ?? this.createdAt,
     updatedAt: updatedAt ?? this.updatedAt,
   );
@@ -1977,6 +1936,9 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
       jsonId: data.jsonId.present ? data.jsonId.value : this.jsonId,
       title: data.title.present ? data.title.value : this.title,
       provider: data.provider.present ? data.provider.value : this.provider,
+      providerLogo: data.providerLogo.present
+          ? data.providerLogo.value
+          : this.providerLogo,
       providerCountry: data.providerCountry.present
           ? data.providerCountry.value
           : this.providerCountry,
@@ -1986,20 +1948,12 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
       fundingType: data.fundingType.present
           ? data.fundingType.value
           : this.fundingType,
-      targetDegreeLevels: data.targetDegreeLevels.present
-          ? data.targetDegreeLevels.value
-          : this.targetDegreeLevels,
-      subjectAreas: data.subjectAreas.present
-          ? data.subjectAreas.value
-          : this.subjectAreas,
-      studyCountries: data.studyCountries.present
-          ? data.studyCountries.value
-          : this.studyCountries,
       minGpa: data.minGpa.present ? data.minGpa.value : this.minGpa,
       languageRequirements: data.languageRequirements.present
           ? data.languageRequirements.value
           : this.languageRequirements,
       fullData: data.fullData.present ? data.fullData.value : this.fullData,
+      isCore: data.isCore.present ? data.isCore.value : this.isCore,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
     );
@@ -2012,15 +1966,14 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
           ..write('jsonId: $jsonId, ')
           ..write('title: $title, ')
           ..write('provider: $provider, ')
+          ..write('providerLogo: $providerLogo, ')
           ..write('providerCountry: $providerCountry, ')
           ..write('applicationDeadline: $applicationDeadline, ')
           ..write('fundingType: $fundingType, ')
-          ..write('targetDegreeLevels: $targetDegreeLevels, ')
-          ..write('subjectAreas: $subjectAreas, ')
-          ..write('studyCountries: $studyCountries, ')
           ..write('minGpa: $minGpa, ')
           ..write('languageRequirements: $languageRequirements, ')
           ..write('fullData: $fullData, ')
+          ..write('isCore: $isCore, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -2033,15 +1986,14 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
     jsonId,
     title,
     provider,
+    providerLogo,
     providerCountry,
     applicationDeadline,
     fundingType,
-    targetDegreeLevels,
-    subjectAreas,
-    studyCountries,
     minGpa,
     languageRequirements,
     fullData,
+    isCore,
     createdAt,
     updatedAt,
   );
@@ -2053,15 +2005,14 @@ class Scholarship extends DataClass implements Insertable<Scholarship> {
           other.jsonId == this.jsonId &&
           other.title == this.title &&
           other.provider == this.provider &&
+          other.providerLogo == this.providerLogo &&
           other.providerCountry == this.providerCountry &&
           other.applicationDeadline == this.applicationDeadline &&
           other.fundingType == this.fundingType &&
-          other.targetDegreeLevels == this.targetDegreeLevels &&
-          other.subjectAreas == this.subjectAreas &&
-          other.studyCountries == this.studyCountries &&
           other.minGpa == this.minGpa &&
           other.languageRequirements == this.languageRequirements &&
           other.fullData == this.fullData &&
+          other.isCore == this.isCore &&
           other.createdAt == this.createdAt &&
           other.updatedAt == this.updatedAt);
 }
@@ -2071,15 +2022,14 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
   final Value<String> jsonId;
   final Value<String> title;
   final Value<String> provider;
+  final Value<String?> providerLogo;
   final Value<String> providerCountry;
   final Value<DateTime> applicationDeadline;
   final Value<String> fundingType;
-  final Value<String> targetDegreeLevels;
-  final Value<String?> subjectAreas;
-  final Value<String?> studyCountries;
   final Value<double?> minGpa;
   final Value<String?> languageRequirements;
   final Value<String> fullData;
+  final Value<bool> isCore;
   final Value<DateTime> createdAt;
   final Value<DateTime> updatedAt;
   const ScholarshipsCompanion({
@@ -2087,15 +2037,14 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
     this.jsonId = const Value.absent(),
     this.title = const Value.absent(),
     this.provider = const Value.absent(),
+    this.providerLogo = const Value.absent(),
     this.providerCountry = const Value.absent(),
     this.applicationDeadline = const Value.absent(),
     this.fundingType = const Value.absent(),
-    this.targetDegreeLevels = const Value.absent(),
-    this.subjectAreas = const Value.absent(),
-    this.studyCountries = const Value.absent(),
     this.minGpa = const Value.absent(),
     this.languageRequirements = const Value.absent(),
     this.fullData = const Value.absent(),
+    this.isCore = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   });
@@ -2104,15 +2053,14 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
     required String jsonId,
     required String title,
     required String provider,
+    this.providerLogo = const Value.absent(),
     required String providerCountry,
     required DateTime applicationDeadline,
     required String fundingType,
-    required String targetDegreeLevels,
-    this.subjectAreas = const Value.absent(),
-    this.studyCountries = const Value.absent(),
     this.minGpa = const Value.absent(),
     this.languageRequirements = const Value.absent(),
     required String fullData,
+    this.isCore = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.updatedAt = const Value.absent(),
   }) : jsonId = Value(jsonId),
@@ -2121,22 +2069,20 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
        providerCountry = Value(providerCountry),
        applicationDeadline = Value(applicationDeadline),
        fundingType = Value(fundingType),
-       targetDegreeLevels = Value(targetDegreeLevels),
        fullData = Value(fullData);
   static Insertable<Scholarship> custom({
     Expression<int>? id,
     Expression<String>? jsonId,
     Expression<String>? title,
     Expression<String>? provider,
+    Expression<String>? providerLogo,
     Expression<String>? providerCountry,
     Expression<DateTime>? applicationDeadline,
     Expression<String>? fundingType,
-    Expression<String>? targetDegreeLevels,
-    Expression<String>? subjectAreas,
-    Expression<String>? studyCountries,
     Expression<double>? minGpa,
     Expression<String>? languageRequirements,
     Expression<String>? fullData,
+    Expression<bool>? isCore,
     Expression<DateTime>? createdAt,
     Expression<DateTime>? updatedAt,
   }) {
@@ -2145,18 +2091,16 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
       if (jsonId != null) 'json_id': jsonId,
       if (title != null) 'title': title,
       if (provider != null) 'provider': provider,
+      if (providerLogo != null) 'provider_logo': providerLogo,
       if (providerCountry != null) 'provider_country': providerCountry,
       if (applicationDeadline != null)
         'application_deadline': applicationDeadline,
       if (fundingType != null) 'funding_type': fundingType,
-      if (targetDegreeLevels != null)
-        'target_degree_levels': targetDegreeLevels,
-      if (subjectAreas != null) 'subject_areas': subjectAreas,
-      if (studyCountries != null) 'study_countries': studyCountries,
       if (minGpa != null) 'min_gpa': minGpa,
       if (languageRequirements != null)
         'language_requirements': languageRequirements,
       if (fullData != null) 'full_data': fullData,
+      if (isCore != null) 'is_core': isCore,
       if (createdAt != null) 'created_at': createdAt,
       if (updatedAt != null) 'updated_at': updatedAt,
     });
@@ -2167,15 +2111,14 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
     Value<String>? jsonId,
     Value<String>? title,
     Value<String>? provider,
+    Value<String?>? providerLogo,
     Value<String>? providerCountry,
     Value<DateTime>? applicationDeadline,
     Value<String>? fundingType,
-    Value<String>? targetDegreeLevels,
-    Value<String?>? subjectAreas,
-    Value<String?>? studyCountries,
     Value<double?>? minGpa,
     Value<String?>? languageRequirements,
     Value<String>? fullData,
+    Value<bool>? isCore,
     Value<DateTime>? createdAt,
     Value<DateTime>? updatedAt,
   }) {
@@ -2184,15 +2127,14 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
       jsonId: jsonId ?? this.jsonId,
       title: title ?? this.title,
       provider: provider ?? this.provider,
+      providerLogo: providerLogo ?? this.providerLogo,
       providerCountry: providerCountry ?? this.providerCountry,
       applicationDeadline: applicationDeadline ?? this.applicationDeadline,
       fundingType: fundingType ?? this.fundingType,
-      targetDegreeLevels: targetDegreeLevels ?? this.targetDegreeLevels,
-      subjectAreas: subjectAreas ?? this.subjectAreas,
-      studyCountries: studyCountries ?? this.studyCountries,
       minGpa: minGpa ?? this.minGpa,
       languageRequirements: languageRequirements ?? this.languageRequirements,
       fullData: fullData ?? this.fullData,
+      isCore: isCore ?? this.isCore,
       createdAt: createdAt ?? this.createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
     );
@@ -2213,6 +2155,9 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
     if (provider.present) {
       map['provider'] = Variable<String>(provider.value);
     }
+    if (providerLogo.present) {
+      map['provider_logo'] = Variable<String>(providerLogo.value);
+    }
     if (providerCountry.present) {
       map['provider_country'] = Variable<String>(providerCountry.value);
     }
@@ -2224,15 +2169,6 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
     if (fundingType.present) {
       map['funding_type'] = Variable<String>(fundingType.value);
     }
-    if (targetDegreeLevels.present) {
-      map['target_degree_levels'] = Variable<String>(targetDegreeLevels.value);
-    }
-    if (subjectAreas.present) {
-      map['subject_areas'] = Variable<String>(subjectAreas.value);
-    }
-    if (studyCountries.present) {
-      map['study_countries'] = Variable<String>(studyCountries.value);
-    }
     if (minGpa.present) {
       map['min_gpa'] = Variable<double>(minGpa.value);
     }
@@ -2243,6 +2179,9 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
     }
     if (fullData.present) {
       map['full_data'] = Variable<String>(fullData.value);
+    }
+    if (isCore.present) {
+      map['is_core'] = Variable<bool>(isCore.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<DateTime>(createdAt.value);
@@ -2260,15 +2199,14 @@ class ScholarshipsCompanion extends UpdateCompanion<Scholarship> {
           ..write('jsonId: $jsonId, ')
           ..write('title: $title, ')
           ..write('provider: $provider, ')
+          ..write('providerLogo: $providerLogo, ')
           ..write('providerCountry: $providerCountry, ')
           ..write('applicationDeadline: $applicationDeadline, ')
           ..write('fundingType: $fundingType, ')
-          ..write('targetDegreeLevels: $targetDegreeLevels, ')
-          ..write('subjectAreas: $subjectAreas, ')
-          ..write('studyCountries: $studyCountries, ')
           ..write('minGpa: $minGpa, ')
           ..write('languageRequirements: $languageRequirements, ')
           ..write('fullData: $fullData, ')
+          ..write('isCore: $isCore, ')
           ..write('createdAt: $createdAt, ')
           ..write('updatedAt: $updatedAt')
           ..write(')'))
@@ -2559,6 +2497,1263 @@ class UserSavedScholarshipsCompanion
   }
 }
 
+class $CountriesTable extends Countries
+    with TableInfo<$CountriesTable, Country> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $CountriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'countries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Country> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Country map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Country(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $CountriesTable createAlias(String alias) {
+    return $CountriesTable(attachedDatabase, alias);
+  }
+}
+
+class Country extends DataClass implements Insertable<Country> {
+  final int id;
+  final String name;
+  const Country({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  CountriesCompanion toCompanion(bool nullToAbsent) {
+    return CountriesCompanion(id: Value(id), name: Value(name));
+  }
+
+  factory Country.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Country(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  Country copyWith({int? id, String? name}) =>
+      Country(id: id ?? this.id, name: name ?? this.name);
+  Country copyWithCompanion(CountriesCompanion data) {
+    return Country(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Country(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Country && other.id == this.id && other.name == this.name);
+}
+
+class CountriesCompanion extends UpdateCompanion<Country> {
+  final Value<int> id;
+  final Value<String> name;
+  const CountriesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  CountriesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+  }) : name = Value(name);
+  static Insertable<Country> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+    });
+  }
+
+  CountriesCompanion copyWith({Value<int>? id, Value<String>? name}) {
+    return CountriesCompanion(id: id ?? this.id, name: name ?? this.name);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('CountriesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $DegreesTable extends Degrees with TableInfo<$DegreesTable, Degree> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $DegreesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'degrees';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Degree> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Degree map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Degree(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $DegreesTable createAlias(String alias) {
+    return $DegreesTable(attachedDatabase, alias);
+  }
+}
+
+class Degree extends DataClass implements Insertable<Degree> {
+  final int id;
+  final String name;
+  const Degree({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  DegreesCompanion toCompanion(bool nullToAbsent) {
+    return DegreesCompanion(id: Value(id), name: Value(name));
+  }
+
+  factory Degree.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Degree(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  Degree copyWith({int? id, String? name}) =>
+      Degree(id: id ?? this.id, name: name ?? this.name);
+  Degree copyWithCompanion(DegreesCompanion data) {
+    return Degree(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Degree(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Degree && other.id == this.id && other.name == this.name);
+}
+
+class DegreesCompanion extends UpdateCompanion<Degree> {
+  final Value<int> id;
+  final Value<String> name;
+  const DegreesCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  DegreesCompanion.insert({
+    this.id = const Value.absent(),
+    required String name,
+  }) : name = Value(name);
+  static Insertable<Degree> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+    });
+  }
+
+  DegreesCompanion copyWith({Value<int>? id, Value<String>? name}) {
+    return DegreesCompanion(id: id ?? this.id, name: name ?? this.name);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DegreesCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $FieldsTable extends Fields with TableInfo<$FieldsTable, Field> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $FieldsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<int> id = GeneratedColumn<int>(
+    'id',
+    aliasedName,
+    false,
+    hasAutoIncrement: true,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'PRIMARY KEY AUTOINCREMENT',
+    ),
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  @override
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways('UNIQUE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'fields';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Field> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Field map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Field(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+    );
+  }
+
+  @override
+  $FieldsTable createAlias(String alias) {
+    return $FieldsTable(attachedDatabase, alias);
+  }
+}
+
+class Field extends DataClass implements Insertable<Field> {
+  final int id;
+  final String name;
+  const Field({required this.id, required this.name});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<int>(id);
+    map['name'] = Variable<String>(name);
+    return map;
+  }
+
+  FieldsCompanion toCompanion(bool nullToAbsent) {
+    return FieldsCompanion(id: Value(id), name: Value(name));
+  }
+
+  factory Field.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Field(
+      id: serializer.fromJson<int>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<int>(id),
+      'name': serializer.toJson<String>(name),
+    };
+  }
+
+  Field copyWith({int? id, String? name}) =>
+      Field(id: id ?? this.id, name: name ?? this.name);
+  Field copyWithCompanion(FieldsCompanion data) {
+    return Field(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Field(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Field && other.id == this.id && other.name == this.name);
+}
+
+class FieldsCompanion extends UpdateCompanion<Field> {
+  final Value<int> id;
+  final Value<String> name;
+  const FieldsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+  });
+  FieldsCompanion.insert({this.id = const Value.absent(), required String name})
+    : name = Value(name);
+  static Insertable<Field> custom({
+    Expression<int>? id,
+    Expression<String>? name,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+    });
+  }
+
+  FieldsCompanion copyWith({Value<int>? id, Value<String>? name}) {
+    return FieldsCompanion(id: id ?? this.id, name: name ?? this.name);
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<int>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('FieldsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ScholarshipCountriesTable extends ScholarshipCountries
+    with TableInfo<$ScholarshipCountriesTable, ScholarshipCountry> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScholarshipCountriesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scholarshipIdMeta = const VerificationMeta(
+    'scholarshipId',
+  );
+  @override
+  late final GeneratedColumn<int> scholarshipId = GeneratedColumn<int>(
+    'scholarship_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES scholarships (id)',
+    ),
+  );
+  static const VerificationMeta _countryIdMeta = const VerificationMeta(
+    'countryId',
+  );
+  @override
+  late final GeneratedColumn<int> countryId = GeneratedColumn<int>(
+    'country_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES countries (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scholarshipId, countryId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scholarship_countries';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScholarshipCountry> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scholarship_id')) {
+      context.handle(
+        _scholarshipIdMeta,
+        scholarshipId.isAcceptableOrUnknown(
+          data['scholarship_id']!,
+          _scholarshipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scholarshipIdMeta);
+    }
+    if (data.containsKey('country_id')) {
+      context.handle(
+        _countryIdMeta,
+        countryId.isAcceptableOrUnknown(data['country_id']!, _countryIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_countryIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scholarshipId, countryId};
+  @override
+  ScholarshipCountry map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScholarshipCountry(
+      scholarshipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scholarship_id'],
+      )!,
+      countryId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}country_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ScholarshipCountriesTable createAlias(String alias) {
+    return $ScholarshipCountriesTable(attachedDatabase, alias);
+  }
+}
+
+class ScholarshipCountry extends DataClass
+    implements Insertable<ScholarshipCountry> {
+  final int scholarshipId;
+  final int countryId;
+  const ScholarshipCountry({
+    required this.scholarshipId,
+    required this.countryId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scholarship_id'] = Variable<int>(scholarshipId);
+    map['country_id'] = Variable<int>(countryId);
+    return map;
+  }
+
+  ScholarshipCountriesCompanion toCompanion(bool nullToAbsent) {
+    return ScholarshipCountriesCompanion(
+      scholarshipId: Value(scholarshipId),
+      countryId: Value(countryId),
+    );
+  }
+
+  factory ScholarshipCountry.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScholarshipCountry(
+      scholarshipId: serializer.fromJson<int>(json['scholarshipId']),
+      countryId: serializer.fromJson<int>(json['countryId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scholarshipId': serializer.toJson<int>(scholarshipId),
+      'countryId': serializer.toJson<int>(countryId),
+    };
+  }
+
+  ScholarshipCountry copyWith({int? scholarshipId, int? countryId}) =>
+      ScholarshipCountry(
+        scholarshipId: scholarshipId ?? this.scholarshipId,
+        countryId: countryId ?? this.countryId,
+      );
+  ScholarshipCountry copyWithCompanion(ScholarshipCountriesCompanion data) {
+    return ScholarshipCountry(
+      scholarshipId: data.scholarshipId.present
+          ? data.scholarshipId.value
+          : this.scholarshipId,
+      countryId: data.countryId.present ? data.countryId.value : this.countryId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScholarshipCountry(')
+          ..write('scholarshipId: $scholarshipId, ')
+          ..write('countryId: $countryId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scholarshipId, countryId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScholarshipCountry &&
+          other.scholarshipId == this.scholarshipId &&
+          other.countryId == this.countryId);
+}
+
+class ScholarshipCountriesCompanion
+    extends UpdateCompanion<ScholarshipCountry> {
+  final Value<int> scholarshipId;
+  final Value<int> countryId;
+  final Value<int> rowid;
+  const ScholarshipCountriesCompanion({
+    this.scholarshipId = const Value.absent(),
+    this.countryId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScholarshipCountriesCompanion.insert({
+    required int scholarshipId,
+    required int countryId,
+    this.rowid = const Value.absent(),
+  }) : scholarshipId = Value(scholarshipId),
+       countryId = Value(countryId);
+  static Insertable<ScholarshipCountry> custom({
+    Expression<int>? scholarshipId,
+    Expression<int>? countryId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scholarshipId != null) 'scholarship_id': scholarshipId,
+      if (countryId != null) 'country_id': countryId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScholarshipCountriesCompanion copyWith({
+    Value<int>? scholarshipId,
+    Value<int>? countryId,
+    Value<int>? rowid,
+  }) {
+    return ScholarshipCountriesCompanion(
+      scholarshipId: scholarshipId ?? this.scholarshipId,
+      countryId: countryId ?? this.countryId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scholarshipId.present) {
+      map['scholarship_id'] = Variable<int>(scholarshipId.value);
+    }
+    if (countryId.present) {
+      map['country_id'] = Variable<int>(countryId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScholarshipCountriesCompanion(')
+          ..write('scholarshipId: $scholarshipId, ')
+          ..write('countryId: $countryId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ScholarshipDegreesTable extends ScholarshipDegrees
+    with TableInfo<$ScholarshipDegreesTable, ScholarshipDegree> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScholarshipDegreesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scholarshipIdMeta = const VerificationMeta(
+    'scholarshipId',
+  );
+  @override
+  late final GeneratedColumn<int> scholarshipId = GeneratedColumn<int>(
+    'scholarship_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES scholarships (id)',
+    ),
+  );
+  static const VerificationMeta _degreeIdMeta = const VerificationMeta(
+    'degreeId',
+  );
+  @override
+  late final GeneratedColumn<int> degreeId = GeneratedColumn<int>(
+    'degree_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES degrees (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scholarshipId, degreeId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scholarship_degrees';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScholarshipDegree> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scholarship_id')) {
+      context.handle(
+        _scholarshipIdMeta,
+        scholarshipId.isAcceptableOrUnknown(
+          data['scholarship_id']!,
+          _scholarshipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scholarshipIdMeta);
+    }
+    if (data.containsKey('degree_id')) {
+      context.handle(
+        _degreeIdMeta,
+        degreeId.isAcceptableOrUnknown(data['degree_id']!, _degreeIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_degreeIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scholarshipId, degreeId};
+  @override
+  ScholarshipDegree map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScholarshipDegree(
+      scholarshipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scholarship_id'],
+      )!,
+      degreeId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}degree_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ScholarshipDegreesTable createAlias(String alias) {
+    return $ScholarshipDegreesTable(attachedDatabase, alias);
+  }
+}
+
+class ScholarshipDegree extends DataClass
+    implements Insertable<ScholarshipDegree> {
+  final int scholarshipId;
+  final int degreeId;
+  const ScholarshipDegree({
+    required this.scholarshipId,
+    required this.degreeId,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scholarship_id'] = Variable<int>(scholarshipId);
+    map['degree_id'] = Variable<int>(degreeId);
+    return map;
+  }
+
+  ScholarshipDegreesCompanion toCompanion(bool nullToAbsent) {
+    return ScholarshipDegreesCompanion(
+      scholarshipId: Value(scholarshipId),
+      degreeId: Value(degreeId),
+    );
+  }
+
+  factory ScholarshipDegree.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScholarshipDegree(
+      scholarshipId: serializer.fromJson<int>(json['scholarshipId']),
+      degreeId: serializer.fromJson<int>(json['degreeId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scholarshipId': serializer.toJson<int>(scholarshipId),
+      'degreeId': serializer.toJson<int>(degreeId),
+    };
+  }
+
+  ScholarshipDegree copyWith({int? scholarshipId, int? degreeId}) =>
+      ScholarshipDegree(
+        scholarshipId: scholarshipId ?? this.scholarshipId,
+        degreeId: degreeId ?? this.degreeId,
+      );
+  ScholarshipDegree copyWithCompanion(ScholarshipDegreesCompanion data) {
+    return ScholarshipDegree(
+      scholarshipId: data.scholarshipId.present
+          ? data.scholarshipId.value
+          : this.scholarshipId,
+      degreeId: data.degreeId.present ? data.degreeId.value : this.degreeId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScholarshipDegree(')
+          ..write('scholarshipId: $scholarshipId, ')
+          ..write('degreeId: $degreeId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scholarshipId, degreeId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScholarshipDegree &&
+          other.scholarshipId == this.scholarshipId &&
+          other.degreeId == this.degreeId);
+}
+
+class ScholarshipDegreesCompanion extends UpdateCompanion<ScholarshipDegree> {
+  final Value<int> scholarshipId;
+  final Value<int> degreeId;
+  final Value<int> rowid;
+  const ScholarshipDegreesCompanion({
+    this.scholarshipId = const Value.absent(),
+    this.degreeId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScholarshipDegreesCompanion.insert({
+    required int scholarshipId,
+    required int degreeId,
+    this.rowid = const Value.absent(),
+  }) : scholarshipId = Value(scholarshipId),
+       degreeId = Value(degreeId);
+  static Insertable<ScholarshipDegree> custom({
+    Expression<int>? scholarshipId,
+    Expression<int>? degreeId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scholarshipId != null) 'scholarship_id': scholarshipId,
+      if (degreeId != null) 'degree_id': degreeId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScholarshipDegreesCompanion copyWith({
+    Value<int>? scholarshipId,
+    Value<int>? degreeId,
+    Value<int>? rowid,
+  }) {
+    return ScholarshipDegreesCompanion(
+      scholarshipId: scholarshipId ?? this.scholarshipId,
+      degreeId: degreeId ?? this.degreeId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scholarshipId.present) {
+      map['scholarship_id'] = Variable<int>(scholarshipId.value);
+    }
+    if (degreeId.present) {
+      map['degree_id'] = Variable<int>(degreeId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScholarshipDegreesCompanion(')
+          ..write('scholarshipId: $scholarshipId, ')
+          ..write('degreeId: $degreeId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $ScholarshipFieldsTable extends ScholarshipFields
+    with TableInfo<$ScholarshipFieldsTable, ScholarshipField> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ScholarshipFieldsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scholarshipIdMeta = const VerificationMeta(
+    'scholarshipId',
+  );
+  @override
+  late final GeneratedColumn<int> scholarshipId = GeneratedColumn<int>(
+    'scholarship_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES scholarships (id)',
+    ),
+  );
+  static const VerificationMeta _fieldIdMeta = const VerificationMeta(
+    'fieldId',
+  );
+  @override
+  late final GeneratedColumn<int> fieldId = GeneratedColumn<int>(
+    'field_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES fields (id)',
+    ),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [scholarshipId, fieldId];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'scholarship_fields';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ScholarshipField> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scholarship_id')) {
+      context.handle(
+        _scholarshipIdMeta,
+        scholarshipId.isAcceptableOrUnknown(
+          data['scholarship_id']!,
+          _scholarshipIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_scholarshipIdMeta);
+    }
+    if (data.containsKey('field_id')) {
+      context.handle(
+        _fieldIdMeta,
+        fieldId.isAcceptableOrUnknown(data['field_id']!, _fieldIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fieldIdMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scholarshipId, fieldId};
+  @override
+  ScholarshipField map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ScholarshipField(
+      scholarshipId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}scholarship_id'],
+      )!,
+      fieldId: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}field_id'],
+      )!,
+    );
+  }
+
+  @override
+  $ScholarshipFieldsTable createAlias(String alias) {
+    return $ScholarshipFieldsTable(attachedDatabase, alias);
+  }
+}
+
+class ScholarshipField extends DataClass
+    implements Insertable<ScholarshipField> {
+  final int scholarshipId;
+  final int fieldId;
+  const ScholarshipField({required this.scholarshipId, required this.fieldId});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scholarship_id'] = Variable<int>(scholarshipId);
+    map['field_id'] = Variable<int>(fieldId);
+    return map;
+  }
+
+  ScholarshipFieldsCompanion toCompanion(bool nullToAbsent) {
+    return ScholarshipFieldsCompanion(
+      scholarshipId: Value(scholarshipId),
+      fieldId: Value(fieldId),
+    );
+  }
+
+  factory ScholarshipField.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ScholarshipField(
+      scholarshipId: serializer.fromJson<int>(json['scholarshipId']),
+      fieldId: serializer.fromJson<int>(json['fieldId']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scholarshipId': serializer.toJson<int>(scholarshipId),
+      'fieldId': serializer.toJson<int>(fieldId),
+    };
+  }
+
+  ScholarshipField copyWith({int? scholarshipId, int? fieldId}) =>
+      ScholarshipField(
+        scholarshipId: scholarshipId ?? this.scholarshipId,
+        fieldId: fieldId ?? this.fieldId,
+      );
+  ScholarshipField copyWithCompanion(ScholarshipFieldsCompanion data) {
+    return ScholarshipField(
+      scholarshipId: data.scholarshipId.present
+          ? data.scholarshipId.value
+          : this.scholarshipId,
+      fieldId: data.fieldId.present ? data.fieldId.value : this.fieldId,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScholarshipField(')
+          ..write('scholarshipId: $scholarshipId, ')
+          ..write('fieldId: $fieldId')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scholarshipId, fieldId);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ScholarshipField &&
+          other.scholarshipId == this.scholarshipId &&
+          other.fieldId == this.fieldId);
+}
+
+class ScholarshipFieldsCompanion extends UpdateCompanion<ScholarshipField> {
+  final Value<int> scholarshipId;
+  final Value<int> fieldId;
+  final Value<int> rowid;
+  const ScholarshipFieldsCompanion({
+    this.scholarshipId = const Value.absent(),
+    this.fieldId = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ScholarshipFieldsCompanion.insert({
+    required int scholarshipId,
+    required int fieldId,
+    this.rowid = const Value.absent(),
+  }) : scholarshipId = Value(scholarshipId),
+       fieldId = Value(fieldId);
+  static Insertable<ScholarshipField> custom({
+    Expression<int>? scholarshipId,
+    Expression<int>? fieldId,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scholarshipId != null) 'scholarship_id': scholarshipId,
+      if (fieldId != null) 'field_id': fieldId,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ScholarshipFieldsCompanion copyWith({
+    Value<int>? scholarshipId,
+    Value<int>? fieldId,
+    Value<int>? rowid,
+  }) {
+    return ScholarshipFieldsCompanion(
+      scholarshipId: scholarshipId ?? this.scholarshipId,
+      fieldId: fieldId ?? this.fieldId,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scholarshipId.present) {
+      map['scholarship_id'] = Variable<int>(scholarshipId.value);
+    }
+    if (fieldId.present) {
+      map['field_id'] = Variable<int>(fieldId.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ScholarshipFieldsCompanion(')
+          ..write('scholarshipId: $scholarshipId, ')
+          ..write('fieldId: $fieldId, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -2567,6 +3762,18 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $ScholarshipsTable scholarships = $ScholarshipsTable(this);
   late final $UserSavedScholarshipsTable userSavedScholarships =
       $UserSavedScholarshipsTable(this);
+  late final $CountriesTable countries = $CountriesTable(this);
+  late final $DegreesTable degrees = $DegreesTable(this);
+  late final $FieldsTable fields = $FieldsTable(this);
+  late final $ScholarshipCountriesTable scholarshipCountries =
+      $ScholarshipCountriesTable(this);
+  late final $ScholarshipDegreesTable scholarshipDegrees =
+      $ScholarshipDegreesTable(this);
+  late final $ScholarshipFieldsTable scholarshipFields =
+      $ScholarshipFieldsTable(this);
+  late final ScholarshipDao scholarshipDao = ScholarshipDao(
+    this as AppDatabase,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2576,6 +3783,12 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     testScores,
     scholarships,
     userSavedScholarships,
+    countries,
+    degrees,
+    fields,
+    scholarshipCountries,
+    scholarshipDegrees,
+    scholarshipFields,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -3572,15 +4785,14 @@ typedef $$ScholarshipsTableCreateCompanionBuilder =
       required String jsonId,
       required String title,
       required String provider,
+      Value<String?> providerLogo,
       required String providerCountry,
       required DateTime applicationDeadline,
       required String fundingType,
-      required String targetDegreeLevels,
-      Value<String?> subjectAreas,
-      Value<String?> studyCountries,
       Value<double?> minGpa,
       Value<String?> languageRequirements,
       required String fullData,
+      Value<bool> isCore,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -3590,15 +4802,14 @@ typedef $$ScholarshipsTableUpdateCompanionBuilder =
       Value<String> jsonId,
       Value<String> title,
       Value<String> provider,
+      Value<String?> providerLogo,
       Value<String> providerCountry,
       Value<DateTime> applicationDeadline,
       Value<String> fundingType,
-      Value<String> targetDegreeLevels,
-      Value<String?> subjectAreas,
-      Value<String?> studyCountries,
       Value<double?> minGpa,
       Value<String?> languageRequirements,
       Value<String> fullData,
+      Value<bool> isCore,
       Value<DateTime> createdAt,
       Value<DateTime> updatedAt,
     });
@@ -3629,6 +4840,82 @@ final class $$ScholarshipsTableReferences
 
     final cache = $_typedResult.readTableOrNull(
       _userSavedScholarshipsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<
+    $ScholarshipCountriesTable,
+    List<ScholarshipCountry>
+  >
+  _scholarshipCountriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scholarshipCountries,
+        aliasName: $_aliasNameGenerator(
+          db.scholarships.id,
+          db.scholarshipCountries.scholarshipId,
+        ),
+      );
+
+  $$ScholarshipCountriesTableProcessedTableManager
+  get scholarshipCountriesRefs {
+    final manager = $$ScholarshipCountriesTableTableManager(
+      $_db,
+      $_db.scholarshipCountries,
+    ).filter((f) => f.scholarshipId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scholarshipCountriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ScholarshipDegreesTable, List<ScholarshipDegree>>
+  _scholarshipDegreesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scholarshipDegrees,
+        aliasName: $_aliasNameGenerator(
+          db.scholarships.id,
+          db.scholarshipDegrees.scholarshipId,
+        ),
+      );
+
+  $$ScholarshipDegreesTableProcessedTableManager get scholarshipDegreesRefs {
+    final manager = $$ScholarshipDegreesTableTableManager(
+      $_db,
+      $_db.scholarshipDegrees,
+    ).filter((f) => f.scholarshipId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scholarshipDegreesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+
+  static MultiTypedResultKey<$ScholarshipFieldsTable, List<ScholarshipField>>
+  _scholarshipFieldsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scholarshipFields,
+        aliasName: $_aliasNameGenerator(
+          db.scholarships.id,
+          db.scholarshipFields.scholarshipId,
+        ),
+      );
+
+  $$ScholarshipFieldsTableProcessedTableManager get scholarshipFieldsRefs {
+    final manager = $$ScholarshipFieldsTableTableManager(
+      $_db,
+      $_db.scholarshipFields,
+    ).filter((f) => f.scholarshipId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scholarshipFieldsRefsTable($_db),
     );
     return ProcessedTableManager(
       manager.$state.copyWith(prefetchedData: cache),
@@ -3665,6 +4952,11 @@ class $$ScholarshipsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get providerLogo => $composableBuilder(
+    column: $table.providerLogo,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get providerCountry => $composableBuilder(
     column: $table.providerCountry,
     builder: (column) => ColumnFilters(column),
@@ -3680,21 +4972,6 @@ class $$ScholarshipsTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
-  ColumnFilters<String> get targetDegreeLevels => $composableBuilder(
-    column: $table.targetDegreeLevels,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get subjectAreas => $composableBuilder(
-    column: $table.subjectAreas,
-    builder: (column) => ColumnFilters(column),
-  );
-
-  ColumnFilters<String> get studyCountries => $composableBuilder(
-    column: $table.studyCountries,
-    builder: (column) => ColumnFilters(column),
-  );
-
   ColumnFilters<double> get minGpa => $composableBuilder(
     column: $table.minGpa,
     builder: (column) => ColumnFilters(column),
@@ -3707,6 +4984,11 @@ class $$ScholarshipsTableFilterComposer
 
   ColumnFilters<String> get fullData => $composableBuilder(
     column: $table.fullData,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get isCore => $composableBuilder(
+    column: $table.isCore,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -3745,6 +5027,81 @@ class $$ScholarshipsTableFilterComposer
         );
     return f(composer);
   }
+
+  Expression<bool> scholarshipCountriesRefs(
+    Expression<bool> Function($$ScholarshipCountriesTableFilterComposer f) f,
+  ) {
+    final $$ScholarshipCountriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scholarshipCountries,
+      getReferencedColumn: (t) => t.scholarshipId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipCountriesTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarshipCountries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> scholarshipDegreesRefs(
+    Expression<bool> Function($$ScholarshipDegreesTableFilterComposer f) f,
+  ) {
+    final $$ScholarshipDegreesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scholarshipDegrees,
+      getReferencedColumn: (t) => t.scholarshipId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipDegreesTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarshipDegrees,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> scholarshipFieldsRefs(
+    Expression<bool> Function($$ScholarshipFieldsTableFilterComposer f) f,
+  ) {
+    final $$ScholarshipFieldsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scholarshipFields,
+      getReferencedColumn: (t) => t.scholarshipId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipFieldsTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarshipFields,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$ScholarshipsTableOrderingComposer
@@ -3776,6 +5133,11 @@ class $$ScholarshipsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get providerLogo => $composableBuilder(
+    column: $table.providerLogo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get providerCountry => $composableBuilder(
     column: $table.providerCountry,
     builder: (column) => ColumnOrderings(column),
@@ -3791,21 +5153,6 @@ class $$ScholarshipsTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
-  ColumnOrderings<String> get targetDegreeLevels => $composableBuilder(
-    column: $table.targetDegreeLevels,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get subjectAreas => $composableBuilder(
-    column: $table.subjectAreas,
-    builder: (column) => ColumnOrderings(column),
-  );
-
-  ColumnOrderings<String> get studyCountries => $composableBuilder(
-    column: $table.studyCountries,
-    builder: (column) => ColumnOrderings(column),
-  );
-
   ColumnOrderings<double> get minGpa => $composableBuilder(
     column: $table.minGpa,
     builder: (column) => ColumnOrderings(column),
@@ -3818,6 +5165,11 @@ class $$ScholarshipsTableOrderingComposer
 
   ColumnOrderings<String> get fullData => $composableBuilder(
     column: $table.fullData,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get isCore => $composableBuilder(
+    column: $table.isCore,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -3853,6 +5205,11 @@ class $$ScholarshipsTableAnnotationComposer
   GeneratedColumn<String> get provider =>
       $composableBuilder(column: $table.provider, builder: (column) => column);
 
+  GeneratedColumn<String> get providerLogo => $composableBuilder(
+    column: $table.providerLogo,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get providerCountry => $composableBuilder(
     column: $table.providerCountry,
     builder: (column) => column,
@@ -3868,21 +5225,6 @@ class $$ScholarshipsTableAnnotationComposer
     builder: (column) => column,
   );
 
-  GeneratedColumn<String> get targetDegreeLevels => $composableBuilder(
-    column: $table.targetDegreeLevels,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get subjectAreas => $composableBuilder(
-    column: $table.subjectAreas,
-    builder: (column) => column,
-  );
-
-  GeneratedColumn<String> get studyCountries => $composableBuilder(
-    column: $table.studyCountries,
-    builder: (column) => column,
-  );
-
   GeneratedColumn<double> get minGpa =>
       $composableBuilder(column: $table.minGpa, builder: (column) => column);
 
@@ -3893,6 +5235,9 @@ class $$ScholarshipsTableAnnotationComposer
 
   GeneratedColumn<String> get fullData =>
       $composableBuilder(column: $table.fullData, builder: (column) => column);
+
+  GeneratedColumn<bool> get isCore =>
+      $composableBuilder(column: $table.isCore, builder: (column) => column);
 
   GeneratedColumn<DateTime> get createdAt =>
       $composableBuilder(column: $table.createdAt, builder: (column) => column);
@@ -3925,6 +5270,84 @@ class $$ScholarshipsTableAnnotationComposer
         );
     return f(composer);
   }
+
+  Expression<T> scholarshipCountriesRefs<T extends Object>(
+    Expression<T> Function($$ScholarshipCountriesTableAnnotationComposer a) f,
+  ) {
+    final $$ScholarshipCountriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scholarshipCountries,
+          getReferencedColumn: (t) => t.scholarshipId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScholarshipCountriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scholarshipCountries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> scholarshipDegreesRefs<T extends Object>(
+    Expression<T> Function($$ScholarshipDegreesTableAnnotationComposer a) f,
+  ) {
+    final $$ScholarshipDegreesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scholarshipDegrees,
+          getReferencedColumn: (t) => t.scholarshipId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScholarshipDegreesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scholarshipDegrees,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+
+  Expression<T> scholarshipFieldsRefs<T extends Object>(
+    Expression<T> Function($$ScholarshipFieldsTableAnnotationComposer a) f,
+  ) {
+    final $$ScholarshipFieldsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scholarshipFields,
+          getReferencedColumn: (t) => t.scholarshipId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScholarshipFieldsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scholarshipFields,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
 }
 
 class $$ScholarshipsTableTableManager
@@ -3940,7 +5363,12 @@ class $$ScholarshipsTableTableManager
           $$ScholarshipsTableUpdateCompanionBuilder,
           (Scholarship, $$ScholarshipsTableReferences),
           Scholarship,
-          PrefetchHooks Function({bool userSavedScholarshipsRefs})
+          PrefetchHooks Function({
+            bool userSavedScholarshipsRefs,
+            bool scholarshipCountriesRefs,
+            bool scholarshipDegreesRefs,
+            bool scholarshipFieldsRefs,
+          })
         > {
   $$ScholarshipsTableTableManager(_$AppDatabase db, $ScholarshipsTable table)
     : super(
@@ -3959,15 +5387,14 @@ class $$ScholarshipsTableTableManager
                 Value<String> jsonId = const Value.absent(),
                 Value<String> title = const Value.absent(),
                 Value<String> provider = const Value.absent(),
+                Value<String?> providerLogo = const Value.absent(),
                 Value<String> providerCountry = const Value.absent(),
                 Value<DateTime> applicationDeadline = const Value.absent(),
                 Value<String> fundingType = const Value.absent(),
-                Value<String> targetDegreeLevels = const Value.absent(),
-                Value<String?> subjectAreas = const Value.absent(),
-                Value<String?> studyCountries = const Value.absent(),
                 Value<double?> minGpa = const Value.absent(),
                 Value<String?> languageRequirements = const Value.absent(),
                 Value<String> fullData = const Value.absent(),
+                Value<bool> isCore = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => ScholarshipsCompanion(
@@ -3975,15 +5402,14 @@ class $$ScholarshipsTableTableManager
                 jsonId: jsonId,
                 title: title,
                 provider: provider,
+                providerLogo: providerLogo,
                 providerCountry: providerCountry,
                 applicationDeadline: applicationDeadline,
                 fundingType: fundingType,
-                targetDegreeLevels: targetDegreeLevels,
-                subjectAreas: subjectAreas,
-                studyCountries: studyCountries,
                 minGpa: minGpa,
                 languageRequirements: languageRequirements,
                 fullData: fullData,
+                isCore: isCore,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -3993,15 +5419,14 @@ class $$ScholarshipsTableTableManager
                 required String jsonId,
                 required String title,
                 required String provider,
+                Value<String?> providerLogo = const Value.absent(),
                 required String providerCountry,
                 required DateTime applicationDeadline,
                 required String fundingType,
-                required String targetDegreeLevels,
-                Value<String?> subjectAreas = const Value.absent(),
-                Value<String?> studyCountries = const Value.absent(),
                 Value<double?> minGpa = const Value.absent(),
                 Value<String?> languageRequirements = const Value.absent(),
                 required String fullData,
+                Value<bool> isCore = const Value.absent(),
                 Value<DateTime> createdAt = const Value.absent(),
                 Value<DateTime> updatedAt = const Value.absent(),
               }) => ScholarshipsCompanion.insert(
@@ -4009,15 +5434,14 @@ class $$ScholarshipsTableTableManager
                 jsonId: jsonId,
                 title: title,
                 provider: provider,
+                providerLogo: providerLogo,
                 providerCountry: providerCountry,
                 applicationDeadline: applicationDeadline,
                 fundingType: fundingType,
-                targetDegreeLevels: targetDegreeLevels,
-                subjectAreas: subjectAreas,
-                studyCountries: studyCountries,
                 minGpa: minGpa,
                 languageRequirements: languageRequirements,
                 fullData: fullData,
+                isCore: isCore,
                 createdAt: createdAt,
                 updatedAt: updatedAt,
               ),
@@ -4029,40 +5453,112 @@ class $$ScholarshipsTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({userSavedScholarshipsRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [
-                if (userSavedScholarshipsRefs) db.userSavedScholarships,
-              ],
-              addJoins: null,
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (userSavedScholarshipsRefs)
-                    await $_getPrefetchedData<
-                      Scholarship,
-                      $ScholarshipsTable,
-                      UserSavedScholarship
-                    >(
-                      currentTable: table,
-                      referencedTable: $$ScholarshipsTableReferences
-                          ._userSavedScholarshipsRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$ScholarshipsTableReferences(
-                            db,
-                            table,
-                            p0,
-                          ).userSavedScholarshipsRefs,
-                      referencedItemsForCurrentItem: (item, referencedItems) =>
-                          referencedItems.where(
-                            (e) => e.scholarshipId == item.id,
-                          ),
-                      typedResults: items,
-                    ),
-                ];
+          prefetchHooksCallback:
+              ({
+                userSavedScholarshipsRefs = false,
+                scholarshipCountriesRefs = false,
+                scholarshipDegreesRefs = false,
+                scholarshipFieldsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (userSavedScholarshipsRefs) db.userSavedScholarships,
+                    if (scholarshipCountriesRefs) db.scholarshipCountries,
+                    if (scholarshipDegreesRefs) db.scholarshipDegrees,
+                    if (scholarshipFieldsRefs) db.scholarshipFields,
+                  ],
+                  addJoins: null,
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (userSavedScholarshipsRefs)
+                        await $_getPrefetchedData<
+                          Scholarship,
+                          $ScholarshipsTable,
+                          UserSavedScholarship
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ScholarshipsTableReferences
+                              ._userSavedScholarshipsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScholarshipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).userSavedScholarshipsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.scholarshipId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (scholarshipCountriesRefs)
+                        await $_getPrefetchedData<
+                          Scholarship,
+                          $ScholarshipsTable,
+                          ScholarshipCountry
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ScholarshipsTableReferences
+                              ._scholarshipCountriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScholarshipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scholarshipCountriesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.scholarshipId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (scholarshipDegreesRefs)
+                        await $_getPrefetchedData<
+                          Scholarship,
+                          $ScholarshipsTable,
+                          ScholarshipDegree
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ScholarshipsTableReferences
+                              ._scholarshipDegreesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScholarshipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scholarshipDegreesRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.scholarshipId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                      if (scholarshipFieldsRefs)
+                        await $_getPrefetchedData<
+                          Scholarship,
+                          $ScholarshipsTable,
+                          ScholarshipField
+                        >(
+                          currentTable: table,
+                          referencedTable: $$ScholarshipsTableReferences
+                              ._scholarshipFieldsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$ScholarshipsTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).scholarshipFieldsRefs,
+                          referencedItemsForCurrentItem:
+                              (item, referencedItems) => referencedItems.where(
+                                (e) => e.scholarshipId == item.id,
+                              ),
+                          typedResults: items,
+                        ),
+                    ];
+                  },
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -4079,7 +5575,12 @@ typedef $$ScholarshipsTableProcessedTableManager =
       $$ScholarshipsTableUpdateCompanionBuilder,
       (Scholarship, $$ScholarshipsTableReferences),
       Scholarship,
-      PrefetchHooks Function({bool userSavedScholarshipsRefs})
+      PrefetchHooks Function({
+        bool userSavedScholarshipsRefs,
+        bool scholarshipCountriesRefs,
+        bool scholarshipDegreesRefs,
+        bool scholarshipFieldsRefs,
+      })
     >;
 typedef $$UserSavedScholarshipsTableCreateCompanionBuilder =
     UserSavedScholarshipsCompanion Function({
@@ -4476,6 +5977,1823 @@ typedef $$UserSavedScholarshipsTableProcessedTableManager =
       UserSavedScholarship,
       PrefetchHooks Function({bool userId, bool scholarshipId})
     >;
+typedef $$CountriesTableCreateCompanionBuilder =
+    CountriesCompanion Function({Value<int> id, required String name});
+typedef $$CountriesTableUpdateCompanionBuilder =
+    CountriesCompanion Function({Value<int> id, Value<String> name});
+
+final class $$CountriesTableReferences
+    extends BaseReferences<_$AppDatabase, $CountriesTable, Country> {
+  $$CountriesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<
+    $ScholarshipCountriesTable,
+    List<ScholarshipCountry>
+  >
+  _scholarshipCountriesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scholarshipCountries,
+        aliasName: $_aliasNameGenerator(
+          db.countries.id,
+          db.scholarshipCountries.countryId,
+        ),
+      );
+
+  $$ScholarshipCountriesTableProcessedTableManager
+  get scholarshipCountriesRefs {
+    final manager = $$ScholarshipCountriesTableTableManager(
+      $_db,
+      $_db.scholarshipCountries,
+    ).filter((f) => f.countryId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scholarshipCountriesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$CountriesTableFilterComposer
+    extends Composer<_$AppDatabase, $CountriesTable> {
+  $$CountriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> scholarshipCountriesRefs(
+    Expression<bool> Function($$ScholarshipCountriesTableFilterComposer f) f,
+  ) {
+    final $$ScholarshipCountriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scholarshipCountries,
+      getReferencedColumn: (t) => t.countryId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipCountriesTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarshipCountries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$CountriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $CountriesTable> {
+  $$CountriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$CountriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $CountriesTable> {
+  $$CountriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> scholarshipCountriesRefs<T extends Object>(
+    Expression<T> Function($$ScholarshipCountriesTableAnnotationComposer a) f,
+  ) {
+    final $$ScholarshipCountriesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scholarshipCountries,
+          getReferencedColumn: (t) => t.countryId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScholarshipCountriesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scholarshipCountries,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$CountriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $CountriesTable,
+          Country,
+          $$CountriesTableFilterComposer,
+          $$CountriesTableOrderingComposer,
+          $$CountriesTableAnnotationComposer,
+          $$CountriesTableCreateCompanionBuilder,
+          $$CountriesTableUpdateCompanionBuilder,
+          (Country, $$CountriesTableReferences),
+          Country,
+          PrefetchHooks Function({bool scholarshipCountriesRefs})
+        > {
+  $$CountriesTableTableManager(_$AppDatabase db, $CountriesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$CountriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$CountriesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$CountriesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => CountriesCompanion(id: id, name: name),
+          createCompanionCallback:
+              ({Value<int> id = const Value.absent(), required String name}) =>
+                  CountriesCompanion.insert(id: id, name: name),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$CountriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scholarshipCountriesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (scholarshipCountriesRefs) db.scholarshipCountries,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (scholarshipCountriesRefs)
+                    await $_getPrefetchedData<
+                      Country,
+                      $CountriesTable,
+                      ScholarshipCountry
+                    >(
+                      currentTable: table,
+                      referencedTable: $$CountriesTableReferences
+                          ._scholarshipCountriesRefsTable(db),
+                      managerFromTypedResult: (p0) =>
+                          $$CountriesTableReferences(
+                            db,
+                            table,
+                            p0,
+                          ).scholarshipCountriesRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.countryId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$CountriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $CountriesTable,
+      Country,
+      $$CountriesTableFilterComposer,
+      $$CountriesTableOrderingComposer,
+      $$CountriesTableAnnotationComposer,
+      $$CountriesTableCreateCompanionBuilder,
+      $$CountriesTableUpdateCompanionBuilder,
+      (Country, $$CountriesTableReferences),
+      Country,
+      PrefetchHooks Function({bool scholarshipCountriesRefs})
+    >;
+typedef $$DegreesTableCreateCompanionBuilder =
+    DegreesCompanion Function({Value<int> id, required String name});
+typedef $$DegreesTableUpdateCompanionBuilder =
+    DegreesCompanion Function({Value<int> id, Value<String> name});
+
+final class $$DegreesTableReferences
+    extends BaseReferences<_$AppDatabase, $DegreesTable, Degree> {
+  $$DegreesTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ScholarshipDegreesTable, List<ScholarshipDegree>>
+  _scholarshipDegreesRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scholarshipDegrees,
+        aliasName: $_aliasNameGenerator(
+          db.degrees.id,
+          db.scholarshipDegrees.degreeId,
+        ),
+      );
+
+  $$ScholarshipDegreesTableProcessedTableManager get scholarshipDegreesRefs {
+    final manager = $$ScholarshipDegreesTableTableManager(
+      $_db,
+      $_db.scholarshipDegrees,
+    ).filter((f) => f.degreeId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scholarshipDegreesRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$DegreesTableFilterComposer
+    extends Composer<_$AppDatabase, $DegreesTable> {
+  $$DegreesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> scholarshipDegreesRefs(
+    Expression<bool> Function($$ScholarshipDegreesTableFilterComposer f) f,
+  ) {
+    final $$ScholarshipDegreesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scholarshipDegrees,
+      getReferencedColumn: (t) => t.degreeId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipDegreesTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarshipDegrees,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$DegreesTableOrderingComposer
+    extends Composer<_$AppDatabase, $DegreesTable> {
+  $$DegreesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$DegreesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $DegreesTable> {
+  $$DegreesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> scholarshipDegreesRefs<T extends Object>(
+    Expression<T> Function($$ScholarshipDegreesTableAnnotationComposer a) f,
+  ) {
+    final $$ScholarshipDegreesTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scholarshipDegrees,
+          getReferencedColumn: (t) => t.degreeId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScholarshipDegreesTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scholarshipDegrees,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$DegreesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $DegreesTable,
+          Degree,
+          $$DegreesTableFilterComposer,
+          $$DegreesTableOrderingComposer,
+          $$DegreesTableAnnotationComposer,
+          $$DegreesTableCreateCompanionBuilder,
+          $$DegreesTableUpdateCompanionBuilder,
+          (Degree, $$DegreesTableReferences),
+          Degree,
+          PrefetchHooks Function({bool scholarshipDegreesRefs})
+        > {
+  $$DegreesTableTableManager(_$AppDatabase db, $DegreesTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$DegreesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$DegreesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$DegreesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => DegreesCompanion(id: id, name: name),
+          createCompanionCallback:
+              ({Value<int> id = const Value.absent(), required String name}) =>
+                  DegreesCompanion.insert(id: id, name: name),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$DegreesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scholarshipDegreesRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (scholarshipDegreesRefs) db.scholarshipDegrees,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (scholarshipDegreesRefs)
+                    await $_getPrefetchedData<
+                      Degree,
+                      $DegreesTable,
+                      ScholarshipDegree
+                    >(
+                      currentTable: table,
+                      referencedTable: $$DegreesTableReferences
+                          ._scholarshipDegreesRefsTable(db),
+                      managerFromTypedResult: (p0) => $$DegreesTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).scholarshipDegreesRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.degreeId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$DegreesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $DegreesTable,
+      Degree,
+      $$DegreesTableFilterComposer,
+      $$DegreesTableOrderingComposer,
+      $$DegreesTableAnnotationComposer,
+      $$DegreesTableCreateCompanionBuilder,
+      $$DegreesTableUpdateCompanionBuilder,
+      (Degree, $$DegreesTableReferences),
+      Degree,
+      PrefetchHooks Function({bool scholarshipDegreesRefs})
+    >;
+typedef $$FieldsTableCreateCompanionBuilder =
+    FieldsCompanion Function({Value<int> id, required String name});
+typedef $$FieldsTableUpdateCompanionBuilder =
+    FieldsCompanion Function({Value<int> id, Value<String> name});
+
+final class $$FieldsTableReferences
+    extends BaseReferences<_$AppDatabase, $FieldsTable, Field> {
+  $$FieldsTableReferences(super.$_db, super.$_table, super.$_typedResult);
+
+  static MultiTypedResultKey<$ScholarshipFieldsTable, List<ScholarshipField>>
+  _scholarshipFieldsRefsTable(_$AppDatabase db) =>
+      MultiTypedResultKey.fromTable(
+        db.scholarshipFields,
+        aliasName: $_aliasNameGenerator(
+          db.fields.id,
+          db.scholarshipFields.fieldId,
+        ),
+      );
+
+  $$ScholarshipFieldsTableProcessedTableManager get scholarshipFieldsRefs {
+    final manager = $$ScholarshipFieldsTableTableManager(
+      $_db,
+      $_db.scholarshipFields,
+    ).filter((f) => f.fieldId.id.sqlEquals($_itemColumn<int>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(
+      _scholarshipFieldsRefsTable($_db),
+    );
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
+}
+
+class $$FieldsTableFilterComposer
+    extends Composer<_$AppDatabase, $FieldsTable> {
+  $$FieldsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  Expression<bool> scholarshipFieldsRefs(
+    Expression<bool> Function($$ScholarshipFieldsTableFilterComposer f) f,
+  ) {
+    final $$ScholarshipFieldsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.scholarshipFields,
+      getReferencedColumn: (t) => t.fieldId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipFieldsTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarshipFields,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+}
+
+class $$FieldsTableOrderingComposer
+    extends Composer<_$AppDatabase, $FieldsTable> {
+  $$FieldsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<int> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get name => $composableBuilder(
+    column: $table.name,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$FieldsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $FieldsTable> {
+  $$FieldsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<int> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get name =>
+      $composableBuilder(column: $table.name, builder: (column) => column);
+
+  Expression<T> scholarshipFieldsRefs<T extends Object>(
+    Expression<T> Function($$ScholarshipFieldsTableAnnotationComposer a) f,
+  ) {
+    final $$ScholarshipFieldsTableAnnotationComposer composer =
+        $composerBuilder(
+          composer: this,
+          getCurrentColumn: (t) => t.id,
+          referencedTable: $db.scholarshipFields,
+          getReferencedColumn: (t) => t.fieldId,
+          builder:
+              (
+                joinBuilder, {
+                $addJoinBuilderToRootComposer,
+                $removeJoinBuilderFromRootComposer,
+              }) => $$ScholarshipFieldsTableAnnotationComposer(
+                $db: $db,
+                $table: $db.scholarshipFields,
+                $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+                joinBuilder: joinBuilder,
+                $removeJoinBuilderFromRootComposer:
+                    $removeJoinBuilderFromRootComposer,
+              ),
+        );
+    return f(composer);
+  }
+}
+
+class $$FieldsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $FieldsTable,
+          Field,
+          $$FieldsTableFilterComposer,
+          $$FieldsTableOrderingComposer,
+          $$FieldsTableAnnotationComposer,
+          $$FieldsTableCreateCompanionBuilder,
+          $$FieldsTableUpdateCompanionBuilder,
+          (Field, $$FieldsTableReferences),
+          Field,
+          PrefetchHooks Function({bool scholarshipFieldsRefs})
+        > {
+  $$FieldsTableTableManager(_$AppDatabase db, $FieldsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$FieldsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$FieldsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$FieldsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<int> id = const Value.absent(),
+                Value<String> name = const Value.absent(),
+              }) => FieldsCompanion(id: id, name: name),
+          createCompanionCallback:
+              ({Value<int> id = const Value.absent(), required String name}) =>
+                  FieldsCompanion.insert(id: id, name: name),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) =>
+                    (e.readTable(table), $$FieldsTableReferences(db, table, e)),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scholarshipFieldsRefs = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [
+                if (scholarshipFieldsRefs) db.scholarshipFields,
+              ],
+              addJoins: null,
+              getPrefetchedDataCallback: (items) async {
+                return [
+                  if (scholarshipFieldsRefs)
+                    await $_getPrefetchedData<
+                      Field,
+                      $FieldsTable,
+                      ScholarshipField
+                    >(
+                      currentTable: table,
+                      referencedTable: $$FieldsTableReferences
+                          ._scholarshipFieldsRefsTable(db),
+                      managerFromTypedResult: (p0) => $$FieldsTableReferences(
+                        db,
+                        table,
+                        p0,
+                      ).scholarshipFieldsRefs,
+                      referencedItemsForCurrentItem: (item, referencedItems) =>
+                          referencedItems.where((e) => e.fieldId == item.id),
+                      typedResults: items,
+                    ),
+                ];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$FieldsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $FieldsTable,
+      Field,
+      $$FieldsTableFilterComposer,
+      $$FieldsTableOrderingComposer,
+      $$FieldsTableAnnotationComposer,
+      $$FieldsTableCreateCompanionBuilder,
+      $$FieldsTableUpdateCompanionBuilder,
+      (Field, $$FieldsTableReferences),
+      Field,
+      PrefetchHooks Function({bool scholarshipFieldsRefs})
+    >;
+typedef $$ScholarshipCountriesTableCreateCompanionBuilder =
+    ScholarshipCountriesCompanion Function({
+      required int scholarshipId,
+      required int countryId,
+      Value<int> rowid,
+    });
+typedef $$ScholarshipCountriesTableUpdateCompanionBuilder =
+    ScholarshipCountriesCompanion Function({
+      Value<int> scholarshipId,
+      Value<int> countryId,
+      Value<int> rowid,
+    });
+
+final class $$ScholarshipCountriesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ScholarshipCountriesTable,
+          ScholarshipCountry
+        > {
+  $$ScholarshipCountriesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ScholarshipsTable _scholarshipIdTable(_$AppDatabase db) =>
+      db.scholarships.createAlias(
+        $_aliasNameGenerator(
+          db.scholarshipCountries.scholarshipId,
+          db.scholarships.id,
+        ),
+      );
+
+  $$ScholarshipsTableProcessedTableManager get scholarshipId {
+    final $_column = $_itemColumn<int>('scholarship_id')!;
+
+    final manager = $$ScholarshipsTableTableManager(
+      $_db,
+      $_db.scholarships,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_scholarshipIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $CountriesTable _countryIdTable(_$AppDatabase db) =>
+      db.countries.createAlias(
+        $_aliasNameGenerator(
+          db.scholarshipCountries.countryId,
+          db.countries.id,
+        ),
+      );
+
+  $$CountriesTableProcessedTableManager get countryId {
+    final $_column = $_itemColumn<int>('country_id')!;
+
+    final manager = $$CountriesTableTableManager(
+      $_db,
+      $_db.countries,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_countryIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ScholarshipCountriesTableFilterComposer
+    extends Composer<_$AppDatabase, $ScholarshipCountriesTable> {
+  $$ScholarshipCountriesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableFilterComposer get scholarshipId {
+    final $$ScholarshipsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CountriesTableFilterComposer get countryId {
+    final $$CountriesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.countryId,
+      referencedTable: $db.countries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CountriesTableFilterComposer(
+            $db: $db,
+            $table: $db.countries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipCountriesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScholarshipCountriesTable> {
+  $$ScholarshipCountriesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableOrderingComposer get scholarshipId {
+    final $$ScholarshipsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableOrderingComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CountriesTableOrderingComposer get countryId {
+    final $$CountriesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.countryId,
+      referencedTable: $db.countries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CountriesTableOrderingComposer(
+            $db: $db,
+            $table: $db.countries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipCountriesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScholarshipCountriesTable> {
+  $$ScholarshipCountriesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableAnnotationComposer get scholarshipId {
+    final $$ScholarshipsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$CountriesTableAnnotationComposer get countryId {
+    final $$CountriesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.countryId,
+      referencedTable: $db.countries,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CountriesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.countries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipCountriesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScholarshipCountriesTable,
+          ScholarshipCountry,
+          $$ScholarshipCountriesTableFilterComposer,
+          $$ScholarshipCountriesTableOrderingComposer,
+          $$ScholarshipCountriesTableAnnotationComposer,
+          $$ScholarshipCountriesTableCreateCompanionBuilder,
+          $$ScholarshipCountriesTableUpdateCompanionBuilder,
+          (ScholarshipCountry, $$ScholarshipCountriesTableReferences),
+          ScholarshipCountry,
+          PrefetchHooks Function({bool scholarshipId, bool countryId})
+        > {
+  $$ScholarshipCountriesTableTableManager(
+    _$AppDatabase db,
+    $ScholarshipCountriesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScholarshipCountriesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScholarshipCountriesTableOrderingComposer(
+                $db: db,
+                $table: table,
+              ),
+          createComputedFieldComposer: () =>
+              $$ScholarshipCountriesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> scholarshipId = const Value.absent(),
+                Value<int> countryId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScholarshipCountriesCompanion(
+                scholarshipId: scholarshipId,
+                countryId: countryId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int scholarshipId,
+                required int countryId,
+                Value<int> rowid = const Value.absent(),
+              }) => ScholarshipCountriesCompanion.insert(
+                scholarshipId: scholarshipId,
+                countryId: countryId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ScholarshipCountriesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scholarshipId = false, countryId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (scholarshipId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.scholarshipId,
+                                referencedTable:
+                                    $$ScholarshipCountriesTableReferences
+                                        ._scholarshipIdTable(db),
+                                referencedColumn:
+                                    $$ScholarshipCountriesTableReferences
+                                        ._scholarshipIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (countryId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.countryId,
+                                referencedTable:
+                                    $$ScholarshipCountriesTableReferences
+                                        ._countryIdTable(db),
+                                referencedColumn:
+                                    $$ScholarshipCountriesTableReferences
+                                        ._countryIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ScholarshipCountriesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScholarshipCountriesTable,
+      ScholarshipCountry,
+      $$ScholarshipCountriesTableFilterComposer,
+      $$ScholarshipCountriesTableOrderingComposer,
+      $$ScholarshipCountriesTableAnnotationComposer,
+      $$ScholarshipCountriesTableCreateCompanionBuilder,
+      $$ScholarshipCountriesTableUpdateCompanionBuilder,
+      (ScholarshipCountry, $$ScholarshipCountriesTableReferences),
+      ScholarshipCountry,
+      PrefetchHooks Function({bool scholarshipId, bool countryId})
+    >;
+typedef $$ScholarshipDegreesTableCreateCompanionBuilder =
+    ScholarshipDegreesCompanion Function({
+      required int scholarshipId,
+      required int degreeId,
+      Value<int> rowid,
+    });
+typedef $$ScholarshipDegreesTableUpdateCompanionBuilder =
+    ScholarshipDegreesCompanion Function({
+      Value<int> scholarshipId,
+      Value<int> degreeId,
+      Value<int> rowid,
+    });
+
+final class $$ScholarshipDegreesTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ScholarshipDegreesTable,
+          ScholarshipDegree
+        > {
+  $$ScholarshipDegreesTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ScholarshipsTable _scholarshipIdTable(_$AppDatabase db) =>
+      db.scholarships.createAlias(
+        $_aliasNameGenerator(
+          db.scholarshipDegrees.scholarshipId,
+          db.scholarships.id,
+        ),
+      );
+
+  $$ScholarshipsTableProcessedTableManager get scholarshipId {
+    final $_column = $_itemColumn<int>('scholarship_id')!;
+
+    final manager = $$ScholarshipsTableTableManager(
+      $_db,
+      $_db.scholarships,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_scholarshipIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $DegreesTable _degreeIdTable(_$AppDatabase db) =>
+      db.degrees.createAlias(
+        $_aliasNameGenerator(db.scholarshipDegrees.degreeId, db.degrees.id),
+      );
+
+  $$DegreesTableProcessedTableManager get degreeId {
+    final $_column = $_itemColumn<int>('degree_id')!;
+
+    final manager = $$DegreesTableTableManager(
+      $_db,
+      $_db.degrees,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_degreeIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ScholarshipDegreesTableFilterComposer
+    extends Composer<_$AppDatabase, $ScholarshipDegreesTable> {
+  $$ScholarshipDegreesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableFilterComposer get scholarshipId {
+    final $$ScholarshipsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DegreesTableFilterComposer get degreeId {
+    final $$DegreesTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.degreeId,
+      referencedTable: $db.degrees,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DegreesTableFilterComposer(
+            $db: $db,
+            $table: $db.degrees,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipDegreesTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScholarshipDegreesTable> {
+  $$ScholarshipDegreesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableOrderingComposer get scholarshipId {
+    final $$ScholarshipsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableOrderingComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DegreesTableOrderingComposer get degreeId {
+    final $$DegreesTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.degreeId,
+      referencedTable: $db.degrees,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DegreesTableOrderingComposer(
+            $db: $db,
+            $table: $db.degrees,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipDegreesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScholarshipDegreesTable> {
+  $$ScholarshipDegreesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableAnnotationComposer get scholarshipId {
+    final $$ScholarshipsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$DegreesTableAnnotationComposer get degreeId {
+    final $$DegreesTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.degreeId,
+      referencedTable: $db.degrees,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$DegreesTableAnnotationComposer(
+            $db: $db,
+            $table: $db.degrees,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipDegreesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScholarshipDegreesTable,
+          ScholarshipDegree,
+          $$ScholarshipDegreesTableFilterComposer,
+          $$ScholarshipDegreesTableOrderingComposer,
+          $$ScholarshipDegreesTableAnnotationComposer,
+          $$ScholarshipDegreesTableCreateCompanionBuilder,
+          $$ScholarshipDegreesTableUpdateCompanionBuilder,
+          (ScholarshipDegree, $$ScholarshipDegreesTableReferences),
+          ScholarshipDegree,
+          PrefetchHooks Function({bool scholarshipId, bool degreeId})
+        > {
+  $$ScholarshipDegreesTableTableManager(
+    _$AppDatabase db,
+    $ScholarshipDegreesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScholarshipDegreesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScholarshipDegreesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScholarshipDegreesTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> scholarshipId = const Value.absent(),
+                Value<int> degreeId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScholarshipDegreesCompanion(
+                scholarshipId: scholarshipId,
+                degreeId: degreeId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int scholarshipId,
+                required int degreeId,
+                Value<int> rowid = const Value.absent(),
+              }) => ScholarshipDegreesCompanion.insert(
+                scholarshipId: scholarshipId,
+                degreeId: degreeId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ScholarshipDegreesTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scholarshipId = false, degreeId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (scholarshipId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.scholarshipId,
+                                referencedTable:
+                                    $$ScholarshipDegreesTableReferences
+                                        ._scholarshipIdTable(db),
+                                referencedColumn:
+                                    $$ScholarshipDegreesTableReferences
+                                        ._scholarshipIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (degreeId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.degreeId,
+                                referencedTable:
+                                    $$ScholarshipDegreesTableReferences
+                                        ._degreeIdTable(db),
+                                referencedColumn:
+                                    $$ScholarshipDegreesTableReferences
+                                        ._degreeIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ScholarshipDegreesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScholarshipDegreesTable,
+      ScholarshipDegree,
+      $$ScholarshipDegreesTableFilterComposer,
+      $$ScholarshipDegreesTableOrderingComposer,
+      $$ScholarshipDegreesTableAnnotationComposer,
+      $$ScholarshipDegreesTableCreateCompanionBuilder,
+      $$ScholarshipDegreesTableUpdateCompanionBuilder,
+      (ScholarshipDegree, $$ScholarshipDegreesTableReferences),
+      ScholarshipDegree,
+      PrefetchHooks Function({bool scholarshipId, bool degreeId})
+    >;
+typedef $$ScholarshipFieldsTableCreateCompanionBuilder =
+    ScholarshipFieldsCompanion Function({
+      required int scholarshipId,
+      required int fieldId,
+      Value<int> rowid,
+    });
+typedef $$ScholarshipFieldsTableUpdateCompanionBuilder =
+    ScholarshipFieldsCompanion Function({
+      Value<int> scholarshipId,
+      Value<int> fieldId,
+      Value<int> rowid,
+    });
+
+final class $$ScholarshipFieldsTableReferences
+    extends
+        BaseReferences<
+          _$AppDatabase,
+          $ScholarshipFieldsTable,
+          ScholarshipField
+        > {
+  $$ScholarshipFieldsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $ScholarshipsTable _scholarshipIdTable(_$AppDatabase db) =>
+      db.scholarships.createAlias(
+        $_aliasNameGenerator(
+          db.scholarshipFields.scholarshipId,
+          db.scholarships.id,
+        ),
+      );
+
+  $$ScholarshipsTableProcessedTableManager get scholarshipId {
+    final $_column = $_itemColumn<int>('scholarship_id')!;
+
+    final manager = $$ScholarshipsTableTableManager(
+      $_db,
+      $_db.scholarships,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_scholarshipIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+
+  static $FieldsTable _fieldIdTable(_$AppDatabase db) => db.fields.createAlias(
+    $_aliasNameGenerator(db.scholarshipFields.fieldId, db.fields.id),
+  );
+
+  $$FieldsTableProcessedTableManager get fieldId {
+    final $_column = $_itemColumn<int>('field_id')!;
+
+    final manager = $$FieldsTableTableManager(
+      $_db,
+      $_db.fields,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_fieldIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ScholarshipFieldsTableFilterComposer
+    extends Composer<_$AppDatabase, $ScholarshipFieldsTable> {
+  $$ScholarshipFieldsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableFilterComposer get scholarshipId {
+    final $$ScholarshipsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableFilterComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FieldsTableFilterComposer get fieldId {
+    final $$FieldsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fieldId,
+      referencedTable: $db.fields,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FieldsTableFilterComposer(
+            $db: $db,
+            $table: $db.fields,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipFieldsTableOrderingComposer
+    extends Composer<_$AppDatabase, $ScholarshipFieldsTable> {
+  $$ScholarshipFieldsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableOrderingComposer get scholarshipId {
+    final $$ScholarshipsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableOrderingComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FieldsTableOrderingComposer get fieldId {
+    final $$FieldsTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fieldId,
+      referencedTable: $db.fields,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FieldsTableOrderingComposer(
+            $db: $db,
+            $table: $db.fields,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipFieldsTableAnnotationComposer
+    extends Composer<_$AppDatabase, $ScholarshipFieldsTable> {
+  $$ScholarshipFieldsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  $$ScholarshipsTableAnnotationComposer get scholarshipId {
+    final $$ScholarshipsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.scholarshipId,
+      referencedTable: $db.scholarships,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ScholarshipsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.scholarships,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+
+  $$FieldsTableAnnotationComposer get fieldId {
+    final $$FieldsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.fieldId,
+      referencedTable: $db.fields,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$FieldsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.fields,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ScholarshipFieldsTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $ScholarshipFieldsTable,
+          ScholarshipField,
+          $$ScholarshipFieldsTableFilterComposer,
+          $$ScholarshipFieldsTableOrderingComposer,
+          $$ScholarshipFieldsTableAnnotationComposer,
+          $$ScholarshipFieldsTableCreateCompanionBuilder,
+          $$ScholarshipFieldsTableUpdateCompanionBuilder,
+          (ScholarshipField, $$ScholarshipFieldsTableReferences),
+          ScholarshipField,
+          PrefetchHooks Function({bool scholarshipId, bool fieldId})
+        > {
+  $$ScholarshipFieldsTableTableManager(
+    _$AppDatabase db,
+    $ScholarshipFieldsTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ScholarshipFieldsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ScholarshipFieldsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ScholarshipFieldsTableAnnotationComposer(
+                $db: db,
+                $table: table,
+              ),
+          updateCompanionCallback:
+              ({
+                Value<int> scholarshipId = const Value.absent(),
+                Value<int> fieldId = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ScholarshipFieldsCompanion(
+                scholarshipId: scholarshipId,
+                fieldId: fieldId,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required int scholarshipId,
+                required int fieldId,
+                Value<int> rowid = const Value.absent(),
+              }) => ScholarshipFieldsCompanion.insert(
+                scholarshipId: scholarshipId,
+                fieldId: fieldId,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable(table),
+                  $$ScholarshipFieldsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({scholarshipId = false, fieldId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (scholarshipId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.scholarshipId,
+                                referencedTable:
+                                    $$ScholarshipFieldsTableReferences
+                                        ._scholarshipIdTable(db),
+                                referencedColumn:
+                                    $$ScholarshipFieldsTableReferences
+                                        ._scholarshipIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+                    if (fieldId) {
+                      state =
+                          state.withJoin(
+                                currentTable: table,
+                                currentColumn: table.fieldId,
+                                referencedTable:
+                                    $$ScholarshipFieldsTableReferences
+                                        ._fieldIdTable(db),
+                                referencedColumn:
+                                    $$ScholarshipFieldsTableReferences
+                                        ._fieldIdTable(db)
+                                        .id,
+                              )
+                              as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ScholarshipFieldsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $ScholarshipFieldsTable,
+      ScholarshipField,
+      $$ScholarshipFieldsTableFilterComposer,
+      $$ScholarshipFieldsTableOrderingComposer,
+      $$ScholarshipFieldsTableAnnotationComposer,
+      $$ScholarshipFieldsTableCreateCompanionBuilder,
+      $$ScholarshipFieldsTableUpdateCompanionBuilder,
+      (ScholarshipField, $$ScholarshipFieldsTableReferences),
+      ScholarshipField,
+      PrefetchHooks Function({bool scholarshipId, bool fieldId})
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -4488,4 +7806,16 @@ class $AppDatabaseManager {
       $$ScholarshipsTableTableManager(_db, _db.scholarships);
   $$UserSavedScholarshipsTableTableManager get userSavedScholarships =>
       $$UserSavedScholarshipsTableTableManager(_db, _db.userSavedScholarships);
+  $$CountriesTableTableManager get countries =>
+      $$CountriesTableTableManager(_db, _db.countries);
+  $$DegreesTableTableManager get degrees =>
+      $$DegreesTableTableManager(_db, _db.degrees);
+  $$FieldsTableTableManager get fields =>
+      $$FieldsTableTableManager(_db, _db.fields);
+  $$ScholarshipCountriesTableTableManager get scholarshipCountries =>
+      $$ScholarshipCountriesTableTableManager(_db, _db.scholarshipCountries);
+  $$ScholarshipDegreesTableTableManager get scholarshipDegrees =>
+      $$ScholarshipDegreesTableTableManager(_db, _db.scholarshipDegrees);
+  $$ScholarshipFieldsTableTableManager get scholarshipFields =>
+      $$ScholarshipFieldsTableTableManager(_db, _db.scholarshipFields);
 }

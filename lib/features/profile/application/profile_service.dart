@@ -1,19 +1,12 @@
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
-import '../../../core/db/database.dart';
+import 'package:saku_beasiswa/core/providers/database_provider.dart';
 import '../domain/models/user_profile.dart';
 import '../domain/i_profile_repository.dart';
 import '../infrastructure/data_sources/profile_dao.dart';
 import '../infrastructure/repositories/profile_repository.dart';
 
 part 'profile_service.g.dart';
-
-// Database provider
-@riverpod
-AppDatabase appDatabase(AppDatabaseRef ref) {
-  return AppDatabase();
-}
 
 // DAO provider
 @riverpod

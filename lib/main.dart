@@ -5,9 +5,34 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:saku_beasiswa/core/navigation/app_router.dart';
 import 'package:saku_beasiswa/core/theme/app_theme.dart';
 import 'package:saku_beasiswa/features/profile/application/database_seeder.dart';
+import 'package:saku_beasiswa/features/discovery/infrastructure/providers/discovery_providers.dart';
 
-void main() {
-  runApp(const ProviderScope(child: MyApp()));
+Future<void> main() async {
+  // Ensure Flutter binding is initialized
+  WidgetsFlutterBinding.ensureInitialized();
+
+  // Create a ProviderContainer to access providers before the app is running
+  final container = ProviderContainer();
+
+  try {
+    // Initialize core scholarships
+    final scholarshipRepo = container.read(scholarshipRepositoryProvider);
+    await scholarshipRepo.initializeCoreScholarships();
+
+    // Seed other necessary data if needed (e.g., profile)
+    final seeder = container.read(databaseSeederProvider);
+    await seeder.seedDatabaseIfEmpty();
+  } catch (e) {
+    debugPrint('Failed to initialize database: $e');
+  }
+
+  // Run the app
+  runApp(
+    ProviderScope(
+      parent: container,
+      child: const MyApp(),
+    ),
+  );
 }
 
 // Extend from ConsumerWidget to access providers
@@ -16,8 +41,7 @@ class MyApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Initialize database seeding on app startup
-    _initializeDatabase(ref);
+
 
     // Watch the router provider
     final router = ref.watch(goRouterProvider);
@@ -31,18 +55,5 @@ class MyApp extends ConsumerWidget {
       // Pass the router configuration
       routerConfig: router,
     );
-  }
-
-  void _initializeDatabase(WidgetRef ref) {
-    // Schedule database seeding for after the first frame
-    WidgetsBinding.instance.addPostFrameCallback((_) async {
-      try {
-        final seeder = ref.read(databaseSeederProvider);
-        await seeder.seedDatabaseIfEmpty();
-      } catch (e) {
-        // Log error but don't prevent app startup
-        debugPrint('Database seeding failed: $e');
-      }
-    });
   }
 }

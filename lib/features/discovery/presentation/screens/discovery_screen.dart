@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import '../../application/discovery_notifier.dart';
 import '../../application/dtos/scholarship_filter_dto.dart';
 import '../../domain/models/scholarship_filter.dart';
@@ -9,11 +10,7 @@ import '../widgets/shared/scholarship_card.dart';
 
 /// Main scholarship discovery screen with Instagram-like feed
 class DiscoveryScreen extends ConsumerStatefulWidget {
-  const DiscoveryScreen({super.key, this.onNavigateToDetail});
-
-  /// Callback for navigation to detail screen
-  /// This abstracts away the navigation implementation from the UI
-  final void Function(String scholarshipId)? onNavigateToDetail;
+  const DiscoveryScreen({super.key});
 
   @override
   ConsumerState<DiscoveryScreen> createState() => _DiscoveryScreenState();
@@ -239,8 +236,8 @@ class _DiscoveryScreenState extends ConsumerState<DiscoveryScreen> {
   }
 
   void _navigateToDetail(String scholarshipId) {
-    // Use the abstracted navigation callback
-    widget.onNavigateToDetail?.call(scholarshipId);
+    // Navigate to scholarship detail using GoRouter
+    context.goNamed('scholarship-detail', pathParameters: {'id': scholarshipId});
   }
 
   void _toggleSave(String scholarshipId) {

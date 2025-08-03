@@ -8,85 +8,25 @@ part of 'scholarship_filter.dart';
 
 _ScholarshipFilter _$ScholarshipFilterFromJson(Map<String, dynamic> json) =>
     _ScholarshipFilter(
-      searchQuery: json['searchQuery'] as String? ?? '',
-      educationLevels:
-          (json['educationLevels'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      targetCountries:
-          (json['targetCountries'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      subjectAreas:
-          (json['subjectAreas'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      fundingType: $enumDecodeNullable(
-        _$FundingTypeFilterEnumMap,
-        json['fundingType'],
-      ),
-      deadlineFilter: $enumDecodeNullable(
-        _$DeadlineFilterEnumMap,
-        json['deadlineFilter'],
-      ),
-      minGpa: (json['minGpa'] as num?)?.toDouble(),
-      maxGpa: (json['maxGpa'] as num?)?.toDouble(),
-      languageRequirements:
-          (json['languageRequirements'] as List<dynamic>?)
-              ?.map((e) => e as String)
-              .toList() ??
-          const [],
-      sortBy:
-          $enumDecodeNullable(_$SortOptionEnumMap, json['sortBy']) ??
-          SortOption.matchScore,
-      sortDirection:
-          $enumDecodeNullable(_$SortDirectionEnumMap, json['sortDirection']) ??
-          SortDirection.descending,
+      keyword: json['keyword'] as String?,
+      countries: (json['countries'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      degrees: (json['degrees'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
+      fieldsOfStudy: (json['fieldsOfStudy'] as List<dynamic>?)
+          ?.map((e) => e as String)
+          .toList(),
     );
 
 Map<String, dynamic> _$ScholarshipFilterToJson(_ScholarshipFilter instance) =>
     <String, dynamic>{
-      'searchQuery': instance.searchQuery,
-      'educationLevels': instance.educationLevels,
-      'targetCountries': instance.targetCountries,
-      'subjectAreas': instance.subjectAreas,
-      'fundingType': _$FundingTypeFilterEnumMap[instance.fundingType],
-      'deadlineFilter': _$DeadlineFilterEnumMap[instance.deadlineFilter],
-      'minGpa': instance.minGpa,
-      'maxGpa': instance.maxGpa,
-      'languageRequirements': instance.languageRequirements,
-      'sortBy': _$SortOptionEnumMap[instance.sortBy]!,
-      'sortDirection': _$SortDirectionEnumMap[instance.sortDirection]!,
+      'keyword': instance.keyword,
+      'countries': instance.countries,
+      'degrees': instance.degrees,
+      'fieldsOfStudy': instance.fieldsOfStudy,
     };
-
-const _$FundingTypeFilterEnumMap = {
-  FundingTypeFilter.all: 'all',
-  FundingTypeFilter.fullFunding: 'full',
-  FundingTypeFilter.partialFunding: 'partial',
-};
-
-const _$DeadlineFilterEnumMap = {
-  DeadlineFilter.next30Days: '30_days',
-  DeadlineFilter.next3Months: '3_months',
-  DeadlineFilter.next6Months: '6_months',
-  DeadlineFilter.custom: 'custom',
-};
-
-const _$SortOptionEnumMap = {
-  SortOption.matchScore: 'match_score',
-  SortOption.deadline: 'deadline',
-  SortOption.fundingAmount: 'funding_amount',
-  SortOption.alphabetical: 'alphabetical',
-  SortOption.newest: 'newest',
-};
-
-const _$SortDirectionEnumMap = {
-  SortDirection.ascending: 'asc',
-  SortDirection.descending: 'desc',
-};
 
 _QuickFilter _$QuickFilterFromJson(Map<String, dynamic> json) => _QuickFilter(
   id: json['id'] as String,

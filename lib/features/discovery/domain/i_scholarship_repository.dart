@@ -87,6 +87,24 @@ abstract class IScholarshipRepository {
   Stream<List<ScholarshipCardData>> watchApplicationPlan(int userId);
 
   // ============================================================================
+  // HYBRID LOADING (CORE + EXTENDED)
+  // ============================================================================
+
+  /// Initialize core scholarships from assets into database
+  /// Should be called at app startup
+  Future<void> initializeCoreScholarships();
+
+  /// Get detailed scholarship information (from database or JSON)
+  /// This method handles both core and extended scholarships
+  Future<Scholarship?> getScholarshipDetail(String scholarshipId);
+
+  /// Check if scholarship is a core scholarship
+  Future<bool> isCoreScholarship(String scholarshipId);
+
+  /// Load extended scholarship from JSON assets on demand
+  Future<Scholarship?> loadExtendedScholarship(String scholarshipId);
+
+  // ============================================================================
   // ANALYTICS & STATISTICS
   // ============================================================================
 

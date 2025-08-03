@@ -8,4 +8,13 @@ mixin _$ScholarshipDaoMixin on DatabaseAccessor<AppDatabase> {
   $UsersTable get users => attachedDatabase.users;
   $UserSavedScholarshipsTable get userSavedScholarships =>
       attachedDatabase.userSavedScholarships;
+  $CountriesTable get countries => attachedDatabase.countries;
+  $DegreesTable get degrees => attachedDatabase.degrees;
+  $FieldsTable get fields => attachedDatabase.fields;
+  $ScholarshipCountriesTable get scholarshipCountries =>
+      attachedDatabase.scholarshipCountries;
+  $ScholarshipDegreesTable get scholarshipDegrees =>
+      attachedDatabase.scholarshipDegrees;
+  $ScholarshipFieldsTable get scholarshipFields =>
+      attachedDatabase.scholarshipFields;
 }

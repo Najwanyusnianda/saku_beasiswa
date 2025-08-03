@@ -12,6 +12,7 @@ abstract class Scholarship with _$Scholarship {
     required String title,
     required String provider,
     @JsonKey(name: 'provider_country') required String providerCountry,
+    @JsonKey(name: 'provider_logo') String? providerLogo,
     @JsonKey(name: 'basic_info') required BasicInfo basicInfo,
     required Dates dates,
     required Requirements requirements,
@@ -19,7 +20,7 @@ abstract class Scholarship with _$Scholarship {
     required FinancialDetails financialDetails,
     @JsonKey(name: 'application_process')
     required ApplicationProcess applicationProcess,
-    required Contact contact,
+    Contact? contact,
     @Default([]) List<String> tags,
     @JsonKey(name: 'additional_info') AdditionalInfo? additionalInfo,
   }) = _Scholarship;
@@ -36,8 +37,9 @@ abstract class BasicInfo with _$BasicInfo {
     @JsonKey(name: 'funding_type') required String fundingType,
     @JsonKey(name: 'target_degree_levels')
     required List<String> targetDegreeLevels,
-    @JsonKey(name: 'subject_areas') List<String>? subjectAreas,
-    @JsonKey(name: 'study_countries') List<String>? studyCountries,
+    @JsonKey(name: 'target_fields') required List<String> targetFields,
+    @JsonKey(name: 'target_countries')
+    required List<String> targetCountries,
     @JsonKey(name: 'scholarship_duration') String? scholarshipDuration,
     @JsonKey(name: 'number_of_awards') int? numberOfAwards,
   }) = _BasicInfo;
@@ -64,6 +66,7 @@ abstract class Dates with _$Dates {
 abstract class Requirements with _$Requirements {
   const factory Requirements({
     required Academic academic,
+    required Language language,
     @JsonKey(name: 'personal_criteria') PersonalCriteria? personalCriteria,
     @JsonKey(name: 'application_documents') List<String>? applicationDocuments,
     @JsonKey(name: 'additional_requirements')
@@ -78,16 +81,47 @@ abstract class Requirements with _$Requirements {
 @freezed
 abstract class Academic with _$Academic {
   const factory Academic({
-    @JsonKey(name: 'minimum_gpa') dynamic minimumGpa, // Can be double or string
-    @JsonKey(name: 'education_level') String? educationLevel,
-    @JsonKey(name: 'language_requirements')
-    Map<String, dynamic>? languageRequirements,
+    @JsonKey(name: 'min_gpa') double? minGpa,
+    @JsonKey(name: 'education_level') List<String>? educationLevel,
     @JsonKey(name: 'academic_field') List<String>? academicField,
     @JsonKey(name: 'institution_requirements') String? institutionRequirements,
   }) = _Academic;
 
   factory Academic.fromJson(Map<String, dynamic> json) =>
       _$AcademicFromJson(json);
+}
+
+/// Personal criteria requirements
+/// Language requirements
+@freezed
+abstract class Language with _$Language {
+  const factory Language({
+    Ielts? ielts,
+    Toefl? toefl,
+  }) = _Language;
+
+  factory Language.fromJson(Map<String, dynamic> json) =>
+      _$LanguageFromJson(json);
+}
+
+@freezed
+abstract class Ielts with _$Ielts {
+  const factory Ielts({
+    required bool required,
+    @JsonKey(name: 'min_overall') double? minOverall,
+  }) = _Ielts;
+
+  factory Ielts.fromJson(Map<String, dynamic> json) => _$IeltsFromJson(json);
+}
+
+@freezed
+abstract class Toefl with _$Toefl {
+  const factory Toefl({
+    required bool required,
+    @JsonKey(name: 'min_overall') int? minOverall,
+  }) = _Toefl;
+
+  factory Toefl.fromJson(Map<String, dynamic> json) => _$ToeflFromJson(json);
 }
 
 /// Personal criteria requirements

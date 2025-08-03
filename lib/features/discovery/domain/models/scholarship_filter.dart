@@ -8,31 +8,10 @@ part 'scholarship_filter.g.dart';
 @freezed
 abstract class ScholarshipFilter with _$ScholarshipFilter {
   const factory ScholarshipFilter({
-    // Search query
-    @Default('') String searchQuery,
-
-    // Education level filters
-    @Default([]) List<String> educationLevels, // ['S1', 'S2', 'S3']
-    // Target countries
-    @Default([]) List<String> targetCountries, // ['USA', 'UK', 'Australia']
-    // Subject areas/fields of study
-    @Default([])
-    List<String> subjectAreas, // ['Engineering', 'Computer Science']
-    // Funding type filter
-    FundingTypeFilter? fundingType,
-
-    // Deadline filter
-    DeadlineFilter? deadlineFilter,
-
-    // GPA range
-    double? minGpa,
-    double? maxGpa,
-
-    // Language requirements
-    @Default([]) List<String> languageRequirements, // ['IELTS', 'TOEFL']
-    // Sort options
-    @Default(SortOption.matchScore) SortOption sortBy,
-    @Default(SortDirection.descending) SortDirection sortDirection,
+    String? keyword,
+    List<String>? countries,
+    List<String>? degrees,
+    List<String>? fieldsOfStudy,
   }) = _ScholarshipFilter;
 
   factory ScholarshipFilter.fromJson(Map<String, dynamic> json) =>

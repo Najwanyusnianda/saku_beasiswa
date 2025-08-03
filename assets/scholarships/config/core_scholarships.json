@@ -1,0 +1,12 @@
+{
+  "core_scholarship_ids": [
+    "fulbright_masters_2025",
+    "lpdp_s2_2025", 
+    "chevening_2025"
+  ],
+  "metadata": {
+    "total_core_count": 3,
+    "description": "Core scholarships loaded into database for fast access",
+    "last_updated": "2025-08-02T00:00:00Z"
+  }
+}

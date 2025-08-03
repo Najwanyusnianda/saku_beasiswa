@@ -16,20 +16,7 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$ScholarshipFilter {
 
-// Search query
- String get searchQuery;// Education level filters
- List<String> get educationLevels;// ['S1', 'S2', 'S3']
-// Target countries
- List<String> get targetCountries;// ['USA', 'UK', 'Australia']
-// Subject areas/fields of study
- List<String> get subjectAreas;// ['Engineering', 'Computer Science']
-// Funding type filter
- FundingTypeFilter? get fundingType;// Deadline filter
- DeadlineFilter? get deadlineFilter;// GPA range
- double? get minGpa; double? get maxGpa;// Language requirements
- List<String> get languageRequirements;// ['IELTS', 'TOEFL']
-// Sort options
- SortOption get sortBy; SortDirection get sortDirection;
+ String? get keyword; List<String>? get countries; List<String>? get degrees; List<String>? get fieldsOfStudy;
 /// Create a copy of ScholarshipFilter
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -42,16 +29,16 @@ $ScholarshipFilterCopyWith<ScholarshipFilter> get copyWith => _$ScholarshipFilte
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScholarshipFilter&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&const DeepCollectionEquality().equals(other.educationLevels, educationLevels)&&const DeepCollectionEquality().equals(other.targetCountries, targetCountries)&&const DeepCollectionEquality().equals(other.subjectAreas, subjectAreas)&&(identical(other.fundingType, fundingType) || other.fundingType == fundingType)&&(identical(other.deadlineFilter, deadlineFilter) || other.deadlineFilter == deadlineFilter)&&(identical(other.minGpa, minGpa) || other.minGpa == minGpa)&&(identical(other.maxGpa, maxGpa) || other.maxGpa == maxGpa)&&const DeepCollectionEquality().equals(other.languageRequirements, languageRequirements)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.sortDirection, sortDirection) || other.sortDirection == sortDirection));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is ScholarshipFilter&&(identical(other.keyword, keyword) || other.keyword == keyword)&&const DeepCollectionEquality().equals(other.countries, countries)&&const DeepCollectionEquality().equals(other.degrees, degrees)&&const DeepCollectionEquality().equals(other.fieldsOfStudy, fieldsOfStudy));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,searchQuery,const DeepCollectionEquality().hash(educationLevels),const DeepCollectionEquality().hash(targetCountries),const DeepCollectionEquality().hash(subjectAreas),fundingType,deadlineFilter,minGpa,maxGpa,const DeepCollectionEquality().hash(languageRequirements),sortBy,sortDirection);
+int get hashCode => Object.hash(runtimeType,keyword,const DeepCollectionEquality().hash(countries),const DeepCollectionEquality().hash(degrees),const DeepCollectionEquality().hash(fieldsOfStudy));
 
 @override
 String toString() {
-  return 'ScholarshipFilter(searchQuery: $searchQuery, educationLevels: $educationLevels, targetCountries: $targetCountries, subjectAreas: $subjectAreas, fundingType: $fundingType, deadlineFilter: $deadlineFilter, minGpa: $minGpa, maxGpa: $maxGpa, languageRequirements: $languageRequirements, sortBy: $sortBy, sortDirection: $sortDirection)';
+  return 'ScholarshipFilter(keyword: $keyword, countries: $countries, degrees: $degrees, fieldsOfStudy: $fieldsOfStudy)';
 }
 
 
@@ -62,7 +49,7 @@ abstract mixin class $ScholarshipFilterCopyWith<$Res>  {
   factory $ScholarshipFilterCopyWith(ScholarshipFilter value, $Res Function(ScholarshipFilter) _then) = _$ScholarshipFilterCopyWithImpl;
 @useResult
 $Res call({
- String searchQuery, List<String> educationLevels, List<String> targetCountries, List<String> subjectAreas, FundingTypeFilter? fundingType, DeadlineFilter? deadlineFilter, double? minGpa, double? maxGpa, List<String> languageRequirements, SortOption sortBy, SortDirection sortDirection
+ String? keyword, List<String>? countries, List<String>? degrees, List<String>? fieldsOfStudy
 });
 
 
@@ -79,20 +66,13 @@ class _$ScholarshipFilterCopyWithImpl<$Res>
 
 /// Create a copy of ScholarshipFilter
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? searchQuery = null,Object? educationLevels = null,Object? targetCountries = null,Object? subjectAreas = null,Object? fundingType = freezed,Object? deadlineFilter = freezed,Object? minGpa = freezed,Object? maxGpa = freezed,Object? languageRequirements = null,Object? sortBy = null,Object? sortDirection = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? keyword = freezed,Object? countries = freezed,Object? degrees = freezed,Object? fieldsOfStudy = freezed,}) {
   return _then(_self.copyWith(
-searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
-as String,educationLevels: null == educationLevels ? _self.educationLevels : educationLevels // ignore: cast_nullable_to_non_nullable
-as List<String>,targetCountries: null == targetCountries ? _self.targetCountries : targetCountries // ignore: cast_nullable_to_non_nullable
-as List<String>,subjectAreas: null == subjectAreas ? _self.subjectAreas : subjectAreas // ignore: cast_nullable_to_non_nullable
-as List<String>,fundingType: freezed == fundingType ? _self.fundingType : fundingType // ignore: cast_nullable_to_non_nullable
-as FundingTypeFilter?,deadlineFilter: freezed == deadlineFilter ? _self.deadlineFilter : deadlineFilter // ignore: cast_nullable_to_non_nullable
-as DeadlineFilter?,minGpa: freezed == minGpa ? _self.minGpa : minGpa // ignore: cast_nullable_to_non_nullable
-as double?,maxGpa: freezed == maxGpa ? _self.maxGpa : maxGpa // ignore: cast_nullable_to_non_nullable
-as double?,languageRequirements: null == languageRequirements ? _self.languageRequirements : languageRequirements // ignore: cast_nullable_to_non_nullable
-as List<String>,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as SortOption,sortDirection: null == sortDirection ? _self.sortDirection : sortDirection // ignore: cast_nullable_to_non_nullable
-as SortDirection,
+keyword: freezed == keyword ? _self.keyword : keyword // ignore: cast_nullable_to_non_nullable
+as String?,countries: freezed == countries ? _self.countries : countries // ignore: cast_nullable_to_non_nullable
+as List<String>?,degrees: freezed == degrees ? _self.degrees : degrees // ignore: cast_nullable_to_non_nullable
+as List<String>?,fieldsOfStudy: freezed == fieldsOfStudy ? _self.fieldsOfStudy : fieldsOfStudy // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 
@@ -103,63 +83,37 @@ as SortDirection,
 @JsonSerializable()
 
 class _ScholarshipFilter implements ScholarshipFilter {
-  const _ScholarshipFilter({this.searchQuery = '', final  List<String> educationLevels = const [], final  List<String> targetCountries = const [], final  List<String> subjectAreas = const [], this.fundingType, this.deadlineFilter, this.minGpa, this.maxGpa, final  List<String> languageRequirements = const [], this.sortBy = SortOption.matchScore, this.sortDirection = SortDirection.descending}): _educationLevels = educationLevels,_targetCountries = targetCountries,_subjectAreas = subjectAreas,_languageRequirements = languageRequirements;
+  const _ScholarshipFilter({this.keyword, final  List<String>? countries, final  List<String>? degrees, final  List<String>? fieldsOfStudy}): _countries = countries,_degrees = degrees,_fieldsOfStudy = fieldsOfStudy;
   factory _ScholarshipFilter.fromJson(Map<String, dynamic> json) => _$ScholarshipFilterFromJson(json);
 
-// Search query
-@override@JsonKey() final  String searchQuery;
-// Education level filters
- final  List<String> _educationLevels;
-// Education level filters
-@override@JsonKey() List<String> get educationLevels {
-  if (_educationLevels is EqualUnmodifiableListView) return _educationLevels;
+@override final  String? keyword;
+ final  List<String>? _countries;
+@override List<String>? get countries {
+  final value = _countries;
+  if (value == null) return null;
+  if (_countries is EqualUnmodifiableListView) return _countries;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_educationLevels);
+  return EqualUnmodifiableListView(value);
 }
 
-// ['S1', 'S2', 'S3']
-// Target countries
- final  List<String> _targetCountries;
-// ['S1', 'S2', 'S3']
-// Target countries
-@override@JsonKey() List<String> get targetCountries {
-  if (_targetCountries is EqualUnmodifiableListView) return _targetCountries;
+ final  List<String>? _degrees;
+@override List<String>? get degrees {
+  final value = _degrees;
+  if (value == null) return null;
+  if (_degrees is EqualUnmodifiableListView) return _degrees;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_targetCountries);
+  return EqualUnmodifiableListView(value);
 }
 
-// ['USA', 'UK', 'Australia']
-// Subject areas/fields of study
- final  List<String> _subjectAreas;
-// ['USA', 'UK', 'Australia']
-// Subject areas/fields of study
-@override@JsonKey() List<String> get subjectAreas {
-  if (_subjectAreas is EqualUnmodifiableListView) return _subjectAreas;
+ final  List<String>? _fieldsOfStudy;
+@override List<String>? get fieldsOfStudy {
+  final value = _fieldsOfStudy;
+  if (value == null) return null;
+  if (_fieldsOfStudy is EqualUnmodifiableListView) return _fieldsOfStudy;
   // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_subjectAreas);
+  return EqualUnmodifiableListView(value);
 }
 
-// ['Engineering', 'Computer Science']
-// Funding type filter
-@override final  FundingTypeFilter? fundingType;
-// Deadline filter
-@override final  DeadlineFilter? deadlineFilter;
-// GPA range
-@override final  double? minGpa;
-@override final  double? maxGpa;
-// Language requirements
- final  List<String> _languageRequirements;
-// Language requirements
-@override@JsonKey() List<String> get languageRequirements {
-  if (_languageRequirements is EqualUnmodifiableListView) return _languageRequirements;
-  // ignore: implicit_dynamic_type
-  return EqualUnmodifiableListView(_languageRequirements);
-}
-
-// ['IELTS', 'TOEFL']
-// Sort options
-@override@JsonKey() final  SortOption sortBy;
-@override@JsonKey() final  SortDirection sortDirection;
 
 /// Create a copy of ScholarshipFilter
 /// with the given fields replaced by the non-null parameter values.
@@ -174,16 +128,16 @@ Map<String, dynamic> toJson() {
 
 @override
 bool operator ==(Object other) {
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScholarshipFilter&&(identical(other.searchQuery, searchQuery) || other.searchQuery == searchQuery)&&const DeepCollectionEquality().equals(other._educationLevels, _educationLevels)&&const DeepCollectionEquality().equals(other._targetCountries, _targetCountries)&&const DeepCollectionEquality().equals(other._subjectAreas, _subjectAreas)&&(identical(other.fundingType, fundingType) || other.fundingType == fundingType)&&(identical(other.deadlineFilter, deadlineFilter) || other.deadlineFilter == deadlineFilter)&&(identical(other.minGpa, minGpa) || other.minGpa == minGpa)&&(identical(other.maxGpa, maxGpa) || other.maxGpa == maxGpa)&&const DeepCollectionEquality().equals(other._languageRequirements, _languageRequirements)&&(identical(other.sortBy, sortBy) || other.sortBy == sortBy)&&(identical(other.sortDirection, sortDirection) || other.sortDirection == sortDirection));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is _ScholarshipFilter&&(identical(other.keyword, keyword) || other.keyword == keyword)&&const DeepCollectionEquality().equals(other._countries, _countries)&&const DeepCollectionEquality().equals(other._degrees, _degrees)&&const DeepCollectionEquality().equals(other._fieldsOfStudy, _fieldsOfStudy));
 }
 
 @JsonKey(includeFromJson: false, includeToJson: false)
 @override
-int get hashCode => Object.hash(runtimeType,searchQuery,const DeepCollectionEquality().hash(_educationLevels),const DeepCollectionEquality().hash(_targetCountries),const DeepCollectionEquality().hash(_subjectAreas),fundingType,deadlineFilter,minGpa,maxGpa,const DeepCollectionEquality().hash(_languageRequirements),sortBy,sortDirection);
+int get hashCode => Object.hash(runtimeType,keyword,const DeepCollectionEquality().hash(_countries),const DeepCollectionEquality().hash(_degrees),const DeepCollectionEquality().hash(_fieldsOfStudy));
 
 @override
 String toString() {
-  return 'ScholarshipFilter(searchQuery: $searchQuery, educationLevels: $educationLevels, targetCountries: $targetCountries, subjectAreas: $subjectAreas, fundingType: $fundingType, deadlineFilter: $deadlineFilter, minGpa: $minGpa, maxGpa: $maxGpa, languageRequirements: $languageRequirements, sortBy: $sortBy, sortDirection: $sortDirection)';
+  return 'ScholarshipFilter(keyword: $keyword, countries: $countries, degrees: $degrees, fieldsOfStudy: $fieldsOfStudy)';
 }
 
 
@@ -194,7 +148,7 @@ abstract mixin class _$ScholarshipFilterCopyWith<$Res> implements $ScholarshipFi
   factory _$ScholarshipFilterCopyWith(_ScholarshipFilter value, $Res Function(_ScholarshipFilter) _then) = __$ScholarshipFilterCopyWithImpl;
 @override @useResult
 $Res call({
- String searchQuery, List<String> educationLevels, List<String> targetCountries, List<String> subjectAreas, FundingTypeFilter? fundingType, DeadlineFilter? deadlineFilter, double? minGpa, double? maxGpa, List<String> languageRequirements, SortOption sortBy, SortDirection sortDirection
+ String? keyword, List<String>? countries, List<String>? degrees, List<String>? fieldsOfStudy
 });
 
 
@@ -211,20 +165,13 @@ class __$ScholarshipFilterCopyWithImpl<$Res>
 
 /// Create a copy of ScholarshipFilter
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? searchQuery = null,Object? educationLevels = null,Object? targetCountries = null,Object? subjectAreas = null,Object? fundingType = freezed,Object? deadlineFilter = freezed,Object? minGpa = freezed,Object? maxGpa = freezed,Object? languageRequirements = null,Object? sortBy = null,Object? sortDirection = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? keyword = freezed,Object? countries = freezed,Object? degrees = freezed,Object? fieldsOfStudy = freezed,}) {
   return _then(_ScholarshipFilter(
-searchQuery: null == searchQuery ? _self.searchQuery : searchQuery // ignore: cast_nullable_to_non_nullable
-as String,educationLevels: null == educationLevels ? _self._educationLevels : educationLevels // ignore: cast_nullable_to_non_nullable
-as List<String>,targetCountries: null == targetCountries ? _self._targetCountries : targetCountries // ignore: cast_nullable_to_non_nullable
-as List<String>,subjectAreas: null == subjectAreas ? _self._subjectAreas : subjectAreas // ignore: cast_nullable_to_non_nullable
-as List<String>,fundingType: freezed == fundingType ? _self.fundingType : fundingType // ignore: cast_nullable_to_non_nullable
-as FundingTypeFilter?,deadlineFilter: freezed == deadlineFilter ? _self.deadlineFilter : deadlineFilter // ignore: cast_nullable_to_non_nullable
-as DeadlineFilter?,minGpa: freezed == minGpa ? _self.minGpa : minGpa // ignore: cast_nullable_to_non_nullable
-as double?,maxGpa: freezed == maxGpa ? _self.maxGpa : maxGpa // ignore: cast_nullable_to_non_nullable
-as double?,languageRequirements: null == languageRequirements ? _self._languageRequirements : languageRequirements // ignore: cast_nullable_to_non_nullable
-as List<String>,sortBy: null == sortBy ? _self.sortBy : sortBy // ignore: cast_nullable_to_non_nullable
-as SortOption,sortDirection: null == sortDirection ? _self.sortDirection : sortDirection // ignore: cast_nullable_to_non_nullable
-as SortDirection,
+keyword: freezed == keyword ? _self.keyword : keyword // ignore: cast_nullable_to_non_nullable
+as String?,countries: freezed == countries ? _self._countries : countries // ignore: cast_nullable_to_non_nullable
+as List<String>?,degrees: freezed == degrees ? _self._degrees : degrees // ignore: cast_nullable_to_non_nullable
+as List<String>?,fieldsOfStudy: freezed == fieldsOfStudy ? _self._fieldsOfStudy : fieldsOfStudy // ignore: cast_nullable_to_non_nullable
+as List<String>?,
   ));
 }
 

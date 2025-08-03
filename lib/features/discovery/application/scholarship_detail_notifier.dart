@@ -1,29 +1,45 @@
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import '../domain/models/scholarship.dart';
 import '../infrastructure/repositories/scholarship_detail_repository.dart';
+import '../infrastructure/repositories/scholarship_repository.dart';
+import '../../../core/db/database.dart' as db;
 
 part 'scholarship_detail_notifier.g.dart';
 
 /// Notifier for managing individual scholarship detail state
-/// This loads rich scholarship data from individual JSON files
+/// This loads rich scholarship data from database or JSON files
 @riverpod
 class ScholarshipDetailNotifier extends _$ScholarshipDetailNotifier {
   late final ScholarshipDetailRepository _repository;
 
   @override
   Future<Scholarship> build(String scholarshipId) async {
-    _repository = ScholarshipDetailRepository();
-    return await _repository.getScholarshipById(scholarshipId);
+    // Create repositories - in a real app, these would be injected
+    final database = db.AppDatabase();
+    final scholarshipRepository = ScholarshipRepository(database);
+    _repository = ScholarshipDetailRepository(scholarshipRepository);
+    
+    final scholarship = await _repository.getScholarshipDetail(scholarshipId);
+    if (scholarship == null) {
+      throw Exception('Scholarship not found: $scholarshipId');
+    }
+    
+    return scholarship;
   }
 
   /// Refresh scholarship details
   Future<void> refresh() async {
     state = const AsyncValue.loading();
     try {
-      final scholarship = await _repository.getScholarshipById(
-        state.value!.id, // Get current scholarship ID
-      );
-      state = AsyncValue.data(scholarship);
+      final currentScholarshipId = state.value?.id;
+      if (currentScholarshipId != null) {
+        final scholarship = await _repository.getScholarshipDetail(currentScholarshipId);
+        if (scholarship != null) {
+          state = AsyncValue.data(scholarship);
+        } else {
+          state = AsyncValue.error('Scholarship not found', StackTrace.current);
+        }
+      }
     } catch (error, stackTrace) {
       state = AsyncValue.error(error, stackTrace);
     }
@@ -43,7 +59,11 @@ class SavedScholarshipsDetailNotifier
 
   @override
   Future<List<Scholarship>> build(List<String> scholarshipIds) async {
-    _repository = ScholarshipDetailRepository();
+    // Create repositories - in a real app, these would be injected
+    final database = db.AppDatabase();
+    final scholarshipRepository = ScholarshipRepository(database);
+    _repository = ScholarshipDetailRepository(scholarshipRepository);
+    
     return await _repository.getScholarshipsByIds(scholarshipIds);
   }
 
